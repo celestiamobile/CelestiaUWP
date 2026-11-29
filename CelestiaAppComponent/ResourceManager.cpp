@@ -16,6 +16,7 @@
 #include <atomic>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -453,7 +454,12 @@ namespace winrt::CelestiaAppComponent::implementation
             if (cancellation())
                 throw hresult_canceled();
             errorType = CelestiaAppComponent::ResourceErrorType::CreateDirectory;
-            auto parentFolder = item.Type() == L"script" ? scriptFolder : item.Type() == L"hook" ? hookFolder : addonFolder;
+            auto parentFolder = item.Type() == L"script" ? scriptFolder : addonFolder;
+            if (item.Type() == L"hook")
+            {
+                auto destination = ItemPath(item);
+                parentFolder = addonFolder != nullptr && destination == PathHelper::Combine(addonFolder.Path(), item.ID()) ? addonFolder : hookFolder;
+            }
             if (parentFolder == nullptr)
                 throw hresult_invalid_argument(L"Hook add-on directory is unavailable");
             auto stagingFolder = co_await parentFolder.CreateFolderAsync(L"." + item.ID() + L"." + to_hstring(GuidHelper::CreateNewGuid()) + L".staging");
@@ -506,12 +512,51 @@ namespace winrt::CelestiaAppComponent::implementation
             throw hresult_canceled();
     }
 
+    CelestiaAppComponent::ResourceItem ReadInstalledHook(hstring const& path)
+    {
+        auto directory = std::filesystem::path(path.c_str());
+        auto descriptionPath = directory / L"description.json";
+        std::ifstream file(descriptionPath, std::ios::binary);
+        if (!file)
+        {
+            std::error_code error;
+            if (std::filesystem::exists(descriptionPath, error) || error)
+                CelestiaComponent::CelestiaLogger::Log(L"Unable to open hook description " + path);
+            return nullptr;
+        }
+        std::string contents{ std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>() };
+        if (file.bad())
+        {
+            CelestiaComponent::CelestiaLogger::Log(L"Unable to read hook description " + path);
+            return nullptr;
+        }
+        if (contents.starts_with("\xEF\xBB\xBF"))
+            contents.erase(0, 3);
+        try
+        {
+            auto item = CelestiaAppComponent::ResourceItem::TryParse(to_hstring(contents));
+            return item.ID() == hstring(directory.filename().c_str()) && item.Type() == L"hook" ? item : nullptr;
+        }
+        catch (hresult_error const& error)
+        {
+            CelestiaComponent::CelestiaLogger::Log(error.message());
+            return nullptr;
+        }
+    }
+
     hstring ResourceManager::ItemPath(CelestiaAppComponent::ResourceItem const& item)
     {
         if (item.Type() == L"script")
             return PathHelper::Combine(scriptFolder.Path(), item.ID());
         if (item.Type() == L"hook")
         {
+            for (const auto& parent : { hookFolder, addonFolder })
+            {
+                if (parent == nullptr) continue;
+                auto path = PathHelper::Combine(parent.Path(), item.ID());
+                if (ReadInstalledHook(path) != nullptr)
+                    return path;
+            }
             if (hookFolder == nullptr)
                 throw hresult_invalid_argument(L"Hook add-on directory is unavailable");
             return PathHelper::Combine(hookFolder.Path(), item.ID());
@@ -539,6 +584,8 @@ namespace winrt::CelestiaAppComponent::implementation
     {
         if (tasks.find(item.ID()) != tasks.end())
             return ResourceItemState::Downloading;
+        if (item.Type() == L"hook")
+            return ReadInstalledHook(ItemPath(item)) != nullptr ? ResourceItemState::Installed : ResourceItemState::None;
         if (DirectoryExists(ItemPath(item)))
             return ResourceItemState::Installed;
         return CelestiaAppComponent::ResourceItemState::None;
@@ -555,10 +602,33 @@ namespace winrt::CelestiaAppComponent::implementation
     {
         try
         {
+            if (item.Type() == L"hook")
+            {
+                std::vector<hstring> paths;
+                for (const auto& parent : { hookFolder, addonFolder })
+                {
+                    if (parent == nullptr) continue;
+                    auto path = PathHelper::Combine(parent.Path(), item.ID());
+                    if (ReadInstalledHook(path) != nullptr)
+                        paths.emplace_back(path);
+                }
+                if (!paths.empty())
+                {
+                    for (const auto& path : paths)
+                    {
+                        auto folder = co_await StorageFolder::GetFolderFromPathAsync(path);
+                        co_await folder.DeleteAsync();
+                    }
+                    co_return;
+                }
+            }
             auto folder = co_await StorageFolder::GetFolderFromPathAsync(ItemPath(item));
             co_await folder.DeleteAsync();
         }
-        catch (hresult_error const&) {}
+        catch (hresult_error const& error)
+        {
+            CelestiaComponent::CelestiaLogger::Log(error.message());
+        }
     }
 
     IAsyncOperation<Collections::IVector<CelestiaAppComponent::ResourceItem>> ResourceManager::InstalledItems()
@@ -591,7 +661,7 @@ namespace winrt::CelestiaAppComponent::implementation
                     auto descriptionFile = co_await folder.GetFileAsync(L"description.json");
                     auto fileContent = co_await FileIO::ReadTextAsync(descriptionFile);
                     auto parsedItem = CelestiaAppComponent::ResourceItem::TryParse(fileContent);
-                    if (parsedItem != nullptr && parsedItem.ID() == folder.Name() && parsedItem.Type() != L"script" && parsedItem.Type() != L"hook")
+                    if (parsedItem != nullptr && parsedItem.ID() == folder.Name() && parsedItem.Type() != L"script")
                     {
                         items.emplace_back(parsedItem);
                     }
@@ -610,7 +680,12 @@ namespace winrt::CelestiaAppComponent::implementation
                     auto fileContent = co_await FileIO::ReadTextAsync(descriptionFile);
                     auto parsedItem = CelestiaAppComponent::ResourceItem::TryParse(fileContent);
                     if (parsedItem != nullptr && parsedItem.ID() == folder.Name() && parsedItem.Type() == L"hook")
+                    {
+                        std::erase_if(items, [&parsedItem](auto const& item) {
+                            return item.Type() == L"hook" && item.ID() == parsedItem.ID();
+                        });
                         items.emplace_back(parsedItem);
+                    }
                 }
                 catch (hresult_error const& error)
                 {
