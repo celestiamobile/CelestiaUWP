@@ -168,6 +168,10 @@ namespace winrt::CelestiaAppComponent::implementation
     {
     }
 
+    ResourceManager::ResourceManager(StorageFolder const& addonFolder, StorageFolder const& scriptFolder, StorageFolder const& hookFolder) : addonFolder(addonFolder), scriptFolder(scriptFolder), hookFolder(hookFolder)
+    {
+    }
+
     IAsyncAction WriteDescriptionFile(StorageFolder folder, CelestiaAppComponent::ResourceItem item)
     {
         auto file = co_await folder.CreateFileAsync(L"description.json", CreationCollisionOption::ReplaceExisting);
@@ -449,7 +453,9 @@ namespace winrt::CelestiaAppComponent::implementation
             if (cancellation())
                 throw hresult_canceled();
             errorType = CelestiaAppComponent::ResourceErrorType::CreateDirectory;
-            auto parentFolder = item.Type() == L"script" ? scriptFolder : addonFolder;
+            auto parentFolder = item.Type() == L"script" ? scriptFolder : item.Type() == L"hook" ? hookFolder : addonFolder;
+            if (parentFolder == nullptr)
+                throw hresult_invalid_argument(L"Hook add-on directory is unavailable");
             auto stagingFolder = co_await parentFolder.CreateFolderAsync(L"." + item.ID() + L"." + to_hstring(GuidHelper::CreateNewGuid()) + L".staging");
             stagingPath = stagingFolder.Path().c_str();
             if (cancellation())
@@ -504,6 +510,12 @@ namespace winrt::CelestiaAppComponent::implementation
     {
         if (item.Type() == L"script")
             return PathHelper::Combine(scriptFolder.Path(), item.ID());
+        if (item.Type() == L"hook")
+        {
+            if (hookFolder == nullptr)
+                throw hresult_invalid_argument(L"Hook add-on directory is unavailable");
+            return PathHelper::Combine(hookFolder.Path(), item.ID());
+        }
         return PathHelper::Combine(addonFolder.Path(), item.ID());
     }
 
@@ -579,7 +591,7 @@ namespace winrt::CelestiaAppComponent::implementation
                     auto descriptionFile = co_await folder.GetFileAsync(L"description.json");
                     auto fileContent = co_await FileIO::ReadTextAsync(descriptionFile);
                     auto parsedItem = CelestiaAppComponent::ResourceItem::TryParse(fileContent);
-                    if (parsedItem != nullptr && parsedItem.ID() == folder.Name() && parsedItem.Type() != L"script")
+                    if (parsedItem != nullptr && parsedItem.ID() == folder.Name() && parsedItem.Type() != L"script" && parsedItem.Type() != L"hook")
                     {
                         items.emplace_back(parsedItem);
                     }
@@ -588,9 +600,49 @@ namespace winrt::CelestiaAppComponent::implementation
             }
         }
         catch (hresult_error const&) {}
+        if (hookFolder != nullptr)
+        {
+            for (const auto& folder : co_await hookFolder.GetFoldersAsync())
+            {
+                try
+                {
+                    auto descriptionFile = co_await folder.GetFileAsync(L"description.json");
+                    auto fileContent = co_await FileIO::ReadTextAsync(descriptionFile);
+                    auto parsedItem = CelestiaAppComponent::ResourceItem::TryParse(fileContent);
+                    if (parsedItem != nullptr && parsedItem.ID() == folder.Name() && parsedItem.Type() == L"hook")
+                        items.emplace_back(parsedItem);
+                }
+                catch (hresult_error const& error)
+                {
+                    CelestiaComponent::CelestiaLogger::Log(error.message());
+                }
+            }
+        }
         std::sort(items.begin(), items.end(), CompareResourceItems);
         
         co_return single_threaded_vector<CelestiaAppComponent::ResourceItem>({ items.begin(), items.end() });
+    }
+
+    IAsyncOperation<Collections::IVector<hstring>> ResourceManager::InstalledLuaHooks()
+    {
+        auto lifetime = get_strong();
+        std::vector<CelestiaAppComponent::ResourceItem> hooks;
+        for (const auto& item : co_await InstalledItems())
+            if (item.Type() == L"hook")
+                hooks.emplace_back(item);
+        std::sort(hooks.begin(), hooks.end(), [](auto const& lhs, auto const& rhs) { return lhs.ID() < rhs.ID(); });
+        std::vector<hstring> paths;
+        for (const auto& item : hooks)
+        {
+            auto mainScriptName = item.MainScriptName();
+            if (mainScriptName.empty())
+            {
+                CelestiaComponent::CelestiaLogger::Log(L"Unable to load hook add-on " + item.ID() + L": mainScriptName is missing");
+                continue;
+            }
+            paths.emplace_back(PathHelper::Combine(ItemPath(item), mainScriptName));
+        }
+        co_return single_threaded_vector<hstring>(std::move(paths));
     }
 
     IAsyncOperation<CelestiaAppComponent::ResourceItem> ResourceManager::InstalledItem(CelestiaAppComponent::ResourceItem const item)

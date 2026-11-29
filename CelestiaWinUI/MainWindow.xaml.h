@@ -55,8 +55,11 @@ namespace winrt::CelestiaWinUI::implementation
         hstring defaultConfigFilePath{ L"" };
         Windows::Storage::StorageFolder extraAddonFolder{ nullptr };
         Windows::Storage::StorageFolder extraScriptFolder{ nullptr };
+        Windows::Storage::StorageFolder extraHookFolder{ nullptr };
+        std::vector<hstring> luaHookPaths;
         hstring extraAddonFolderPath{ L"" };
         hstring extraScriptFolderPath{ L"" };
+        hstring extraHookFolderPath{ L"" };
         std::vector<hstring> availableLanguages;
         bool isMouseHidden{ false };
         std::optional<Windows::Foundation::Point> lastMousePosition{ std::nullopt };

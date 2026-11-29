@@ -236,6 +236,22 @@ namespace winrt::CelestiaWinUI::implementation
         co_await CreateExtraFolders();
         if (isClosed)
             co_return;
+        try
+        {
+            if (resourceManager != nullptr)
+            {
+                auto hooks = co_await resourceManager.InstalledLuaHooks();
+                luaHookPaths.assign(hooks.begin(), hooks.end());
+            }
+        }
+        catch (hresult_error const& error)
+        {
+            CelestiaLogger::Log(error.message());
+            ShowLoadingFailure();
+            co_return;
+        }
+        if (isClosed)
+            co_return;
         auto defaultSettings = co_await ReadDefaultSettings();
         if (isClosed)
             co_return;
@@ -274,13 +290,15 @@ namespace winrt::CelestiaWinUI::implementation
         std::vector<hstring> extraPaths;
         if (!extraAddonFolderPath.empty())
             extraPaths.emplace_back(extraAddonFolderPath);
+        if (!extraHookFolderPath.empty())
+            extraPaths.emplace_back(extraHookFolderPath);
 
         SetCurrentDirectoryW(resourcePath.c_str());
         hstring localeDirectory = PathHelper::Combine(resourcePath, L"locale");
         CelestiaAppCore::SetLocaleDirectory(localeDirectory, locale);
 
         auto ref = get_strong(); // Keep it alive
-        bool loadSuccess = appCore.StartSimulation(configPath, extraPaths, [weak_this{ get_weak() }](hstring const status) {
+        bool loadSuccess = appCore.StartSimulation(configPath, extraPaths, luaHookPaths, [weak_this{ get_weak() }](hstring const status) {
             auto strong_this{ weak_this.get() };
             if (strong_this == nullptr || strong_this->isClosed) return;
             strong_this->DispatcherQueue().TryEnqueue(Microsoft::UI::Dispatching::DispatcherQueuePriority::Normal, [weak_this{ strong_this->get_weak() }, status]()
@@ -307,7 +325,7 @@ namespace winrt::CelestiaWinUI::implementation
                     });
                 SetCurrentDirectoryW(defaultResourcePath.c_str());
                 CelestiaAppCore::SetLocaleDirectory(PathHelper::Combine(defaultResourcePath, L"locale"), locale);
-                if (!appCore.StartSimulation(defaultConfigFilePath, extraPaths, [weak_this{ get_weak() }](hstring const status) {
+                if (!appCore.StartSimulation(defaultConfigFilePath, extraPaths, luaHookPaths, [weak_this{ get_weak() }](hstring const status) {
                     auto strong_this{ weak_this.get() };
                     if (strong_this == nullptr || strong_this->isClosed) return;
                     strong_this->DispatcherQueue().TryEnqueue(Microsoft::UI::Dispatching::DispatcherQueuePriority::Normal, [weak_this{ strong_this->get_weak() }, status]()
@@ -355,7 +373,6 @@ namespace winrt::CelestiaWinUI::implementation
                 if (strong_this == nullptr || strong_this->isClosed) return;
                 strong_this->UpdateScale(true);
                 strong_this->LoadingTextContainer().Visibility(Visibility::Collapsed);
-                strong_this->resourceManager = ResourceManager(strong_this->extraAddonFolder, strong_this->extraScriptFolder);
                 strong_this->SetUpGLViewInteractions();
                 strong_this->PopulateMenuBar(resourcePath);
                 strong_this->InitialSetUpComplete();
@@ -389,8 +406,14 @@ namespace winrt::CelestiaWinUI::implementation
             extraAddonFolderPath = extraAddonFolder.Path();
             extraScriptFolder = co_await mainFolder.CreateFolderAsync(L"scripts", CreationCollisionOption::OpenIfExists);
             extraScriptFolderPath = extraScriptFolder.Path();
+            extraHookFolder = co_await mainFolder.CreateFolderAsync(L"hooks", CreationCollisionOption::OpenIfExists);
+            extraHookFolderPath = extraHookFolder.Path();
+            resourceManager = ResourceManager(extraAddonFolder, extraScriptFolder, extraHookFolder);
         }
-        catch (hresult_error const&) {}
+        catch (hresult_error const& error)
+        {
+            CelestiaLogger::Log(error.message());
+        }
     }
 
     IAsyncOperation<JsonObject> MainWindow::ReadDefaultSettings()

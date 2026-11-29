@@ -178,6 +178,7 @@ namespace CelestiaComponent
         ToneMapping,
         AtmosphereSegmentCount,
         CloudSegmentCount,
+        ScriptRunMode,
     };
 
     enum CelestiaSettingSingleEntry

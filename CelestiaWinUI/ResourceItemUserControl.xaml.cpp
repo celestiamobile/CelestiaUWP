@@ -222,7 +222,7 @@ namespace winrt::CelestiaWinUI::implementation
             break;
         }
 
-        if (state != ResourceItemState::Installed)
+        if (state != ResourceItemState::Installed || item.Type() == L"hook")
         {
             GoButton().Visibility(Visibility::Collapsed);
         }

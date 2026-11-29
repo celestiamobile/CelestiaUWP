@@ -474,6 +474,12 @@ namespace winrt::CelestiaWinUI::implementation
         auto advancedSettingItemGroupItems = single_threaded_observable_vector<IInspectable>();
         advancedSettingItemGroupItems.ReplaceAll(std::vector<IInspectable>
         {
+            SettingHeaderItem(LocalizationHelper::Localize(L"Scripts", L"Script settings section")),
+            AppCoreInt32Item(LocalizationHelper::Localize(L"Script Run Mode", L"Setting for replacing scripts or running them concurrently"), appCore, renderer, CelestiaComponent::CelestiaSettingInt32Entry::ScriptRunMode, single_threaded_vector<OptionPair>
+            ({
+                OptionPair(0, LocalizationHelper::Localize(L"Replace Existing Scripts", L"Script run mode option")),
+                OptionPair(1, LocalizationHelper::Localize(L"Run Concurrently", L"Script run mode option"))
+            }), localSettings),
             SettingHeaderItem(LocalizationHelper::Localize(L"Security", L"Security settings title")),
             AppCoreInt32Item(LocalizationHelper::Localize(L"Script System Access Policy", L"Policy for managing lua script's access to the system"), appCore, renderer, CelestiaComponent::CelestiaSettingInt32Entry::ScriptSystemAccessPolicy, single_threaded_vector<OptionPair>
             ({

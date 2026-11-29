@@ -73,7 +73,7 @@ namespace winrt::CelestiaComponent::implementation
         static const std::unordered_map<winrt::hstring, Entry> entries = []
             {
                 std::unordered_map<winrt::hstring, Entry> result;
-                for (auto value = static_cast<int>(Entry::Resolution); value <= static_cast<int>(Entry::CloudSegmentCount); ++value)
+                for (auto value = static_cast<int>(Entry::Resolution); value <= static_cast<int>(Entry::ScriptRunMode); ++value)
                 {
                     auto entry = static_cast<Entry>(value);
                     auto entryName = GetNameByInt32Entry(entry);
@@ -387,6 +387,8 @@ namespace winrt::CelestiaComponent::implementation
             return L"TemperatureScale";
         case CelestiaComponent::CelestiaSettingInt32Entry::ScriptSystemAccessPolicy:
             return L"ScriptSystemAccessPolicy";
+        case CelestiaComponent::CelestiaSettingInt32Entry::ScriptRunMode:
+            return L"ScriptRunMode";
         case CelestiaComponent::CelestiaSettingInt32Entry::StarColors:
             return L"StarColors";
         case CelestiaComponent::CelestiaSettingInt32Entry::ToneMapping:
@@ -847,6 +849,9 @@ namespace winrt::CelestiaComponent::implementation
         case CelestiaComponent::CelestiaSettingInt32Entry::ScriptSystemAccessPolicy:
             appCore.ScriptSystemAccessPolicy(value);
             break;
+        case CelestiaComponent::CelestiaSettingInt32Entry::ScriptRunMode:
+            appCore.ScriptRunMode(value);
+            break;
         case CelestiaComponent::CelestiaSettingInt32Entry::StarColors:
             appCore.StarColors(value);
             break;
@@ -1189,6 +1194,8 @@ namespace winrt::CelestiaComponent::implementation
             return appCore.TemperatureScale();
         case CelestiaComponent::CelestiaSettingInt32Entry::ScriptSystemAccessPolicy:
             return appCore.ScriptSystemAccessPolicy();
+        case CelestiaComponent::CelestiaSettingInt32Entry::ScriptRunMode:
+            return appCore.ScriptRunMode();
         case CelestiaComponent::CelestiaSettingInt32Entry::StarColors:
             return appCore.StarColors();
         case CelestiaComponent::CelestiaSettingInt32Entry::ToneMapping:

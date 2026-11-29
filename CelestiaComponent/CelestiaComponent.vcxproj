@@ -480,6 +480,7 @@
     <ClInclude Include="..\..\Celestia\src\celrender\ringrenderer.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\skygridrenderer.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\common\script.h" />
+    <ClInclude Include="..\..\Celestia\src\celscript\common\scriptrunner.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\common\scriptmaps.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\legacy\cmdparser.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\legacy\command.h" />
@@ -698,6 +699,7 @@
     <ClCompile Include="..\..\Celestia\src\celrender\ringrenderer.cpp" />
     <ClCompile Include="..\..\Celestia\src\celrender\skygridrenderer.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\common\script.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celscript\common\scriptrunner.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\common\scriptmaps.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\legacy\cmdparser.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\legacy\command.cpp" />

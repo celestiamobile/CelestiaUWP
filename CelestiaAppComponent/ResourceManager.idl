@@ -54,6 +54,8 @@ namespace CelestiaAppComponent
     runtimeclass ResourceManager
     {
         ResourceManager(Windows.Storage.StorageFolder addonFolder, Windows.Storage.StorageFolder scriptFolder);
+        ResourceManager(Windows.Storage.StorageFolder addonFolder, Windows.Storage.StorageFolder scriptFolder, Windows.Storage.StorageFolder hookFolder);
+        Windows.Foundation.IAsyncOperation<Windows.Foundation.Collections.IVector<String>> InstalledLuaHooks();
 
         String ItemPath(ResourceItem item);
         String ScriptPath(ResourceItem item);

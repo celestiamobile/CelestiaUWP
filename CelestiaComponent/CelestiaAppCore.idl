@@ -83,6 +83,13 @@ namespace CelestiaComponent
         RTL = 1,
     };
 
+    enum CelestiaScriptRunMode
+    {
+        Replace = 0,
+        Concurrent = 1,
+        Default = 2,
+    };
+
     enum CelestiaAction
     {
         GoTo = 103,
@@ -146,6 +153,7 @@ namespace CelestiaComponent
         CelestiaAppCore();
 
         Boolean StartSimulation(String configFileName, String[] extraDirectories, CelestiaLoadCallback callback);
+        Boolean StartSimulation(String configFileName, String[] extraDirectories, String[] luaHooks, CelestiaLoadCallback callback);
         Boolean StartRenderer(Boolean srgbRendering, Int32 shadowMapSize, Int32 samples);
         void Tick();
         void Draw();
@@ -173,6 +181,7 @@ namespace CelestiaComponent
         void SetHudTitleFont(String fontPath, Int32 collectionIndex, Int32 fontSize);
         void SetRenderFont(String fontPath, Int32 collectionIndex, Int32 fontSize, CelestiaFontStyle fontStyle);
         void RunScript(String path);
+        void RunScript(String path, CelestiaScriptRunMode mode);
         void RunDemo();
         void GoToURL(String url);
         Boolean SaveScreenshot(String filePath);
@@ -350,6 +359,7 @@ namespace CelestiaComponent
         Int32 MeasurementSystem;
         Int32 TemperatureScale;
         Int32 ScriptSystemAccessPolicy;
+        Int32 ScriptRunMode;
 
         Single PickTolerance;
 

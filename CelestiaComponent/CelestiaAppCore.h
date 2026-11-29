@@ -65,6 +65,7 @@ namespace winrt::CelestiaComponent::implementation
         CelestiaAppCore();
 
         bool StartSimulation(hstring const& configFileName, array_view<hstring const> extraDirectories, CelestiaComponent::CelestiaLoadCallback const &callback);
+        bool StartSimulation(hstring const& configFileName, array_view<hstring const> extraDirectories, array_view<hstring const> luaHooks, CelestiaComponent::CelestiaLoadCallback const &callback);
         bool StartRenderer(bool srgbRendering, int32_t shadowMapSize, int32_t samples);
         void Tick();
         void Draw();
@@ -95,6 +96,7 @@ namespace winrt::CelestiaComponent::implementation
         void SetHudTitleFont(hstring const& fontPath, int32_t collectionIndex, int32_t fontSize);
         void SetRenderFont(hstring const& fontPath, int32_t collectionIndex, int32_t fontSize, CelestiaComponent::CelestiaFontStyle fontStyle);
         void RunScript(hstring const& path);
+        void RunScript(hstring const& path, CelestiaComponent::CelestiaScriptRunMode mode);
         void RunDemo();
         void GoToURL(hstring const& url);
         bool SaveScreenshot(hstring const& filePath);
@@ -428,6 +430,8 @@ namespace winrt::CelestiaComponent::implementation
         void TemperatureScale(int32_t temperatureScale);
         int32_t ScriptSystemAccessPolicy();
         void ScriptSystemAccessPolicy(int32_t scriptSystemAccessPolicy);
+        int32_t ScriptRunMode();
+        void ScriptRunMode(int32_t scriptRunMode);
 
         CelestiaComponent::CelestiaLayoutDirection LayoutDirection();
         void LayoutDirection(CelestiaComponent::CelestiaLayoutDirection layoutDirection);

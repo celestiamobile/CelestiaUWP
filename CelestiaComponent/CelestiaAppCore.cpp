@@ -107,7 +107,7 @@ namespace winrt::CelestiaComponent::implementation
         core->setAlerter(new AppCoreAlerter(get_weak()));
         core->setCursorHandler(new AppCoreCursorHandler(get_weak()));
         auto weak_this{ get_weak() };
-        core->setScriptSystemAccessHandler([weak_this]
+        core->setScriptSystemAccessHandler([weak_this](const std::string&)
             {
                 auto strong_this{ weak_this.get() };
                 if (strong_this == nullptr)
@@ -129,13 +129,21 @@ namespace winrt::CelestiaComponent::implementation
 
     bool CelestiaAppCore::StartSimulation(hstring const& configFileName, array_view<hstring const> extraDirectories, CelestiaComponent::CelestiaLoadCallback const& callback)
     {
+        return StartSimulation(configFileName, extraDirectories, {}, callback);
+    }
+
+    bool CelestiaAppCore::StartSimulation(hstring const& configFileName, array_view<hstring const> extraDirectories, array_view<hstring const> luaHooks, CelestiaComponent::CelestiaLoadCallback const& callback)
+    {
         AppCoreProgressWatcher watcher(callback);
         string config = to_string(configFileName);
         vector<std::filesystem::path> extraPaths;
 
         for (auto const& directory : extraDirectories)
             extraPaths.emplace_back(to_string(directory));
-        return core->initSimulation(config, extraPaths, &watcher);
+        vector<std::filesystem::path> hookPaths;
+        for (auto const& hook : luaHooks)
+            hookPaths.emplace_back(to_string(hook));
+        return core->initSimulation(config, extraPaths, hookPaths, &watcher);
     }
 
     bool CelestiaAppCore::StartRenderer(bool srgbRendering, int32_t shadowMapSize, int32_t samples)
@@ -371,7 +379,12 @@ namespace winrt::CelestiaComponent::implementation
 
     void CelestiaAppCore::RunScript(hstring const& path)
     {
-        core->runScript(to_string(path));
+        RunScript(path, CelestiaComponent::CelestiaScriptRunMode::Default);
+    }
+
+    void CelestiaAppCore::RunScript(hstring const& path, CelestiaComponent::CelestiaScriptRunMode mode)
+    {
+        core->runScript(to_string(path), static_cast<CelestiaCore::ScriptRunMode>(mode));
     }
 
     void CelestiaAppCore::RunDemo()
@@ -379,7 +392,6 @@ namespace winrt::CelestiaComponent::implementation
         const auto& demoScriptFile = core->getConfig()->paths.demoScriptFile;
         if (!demoScriptFile.empty())
         {
-            core->cancelScript();
             core->runScript(demoScriptFile);
         }
     }
@@ -1089,6 +1101,16 @@ void CelestiaAppCore::Enable##flag(bool value) \
     void CelestiaAppCore::ScriptSystemAccessPolicy(int32_t scriptSystemAccessPolicy)
     {
         core->setScriptSystemAccessPolicy(static_cast<CelestiaCore::ScriptSystemAccessPolicy>(scriptSystemAccessPolicy));
+    }
+
+    int32_t CelestiaAppCore::ScriptRunMode()
+    {
+        return static_cast<int32_t>(core->getScriptRunMode());
+    }
+
+    void CelestiaAppCore::ScriptRunMode(int32_t scriptRunMode)
+    {
+        core->setScriptRunMode(static_cast<CelestiaCore::ScriptRunMode>(scriptRunMode));
     }
 
     CelestiaComponent::CelestiaLayoutDirection CelestiaAppCore::LayoutDirection()

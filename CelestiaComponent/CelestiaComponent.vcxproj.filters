@@ -394,6 +394,9 @@
     <ClCompile Include="..\..\Celestia\src\celscript\common\script.cpp">
       <Filter>Celestia\celscript\common</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celscript\common\scriptrunner.cpp">
+      <Filter>Celestia\celscript\common</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celscript\common\scriptmaps.cpp">
       <Filter>Celestia\celscript\common</Filter>
     </ClCompile>
@@ -1112,6 +1115,9 @@
       <Filter>Celestia\celttf</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celscript\common\script.h">
+      <Filter>Celestia\celscript\common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celscript\common\scriptrunner.h">
       <Filter>Celestia\celscript\common</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celscript\common\scriptmaps.h">

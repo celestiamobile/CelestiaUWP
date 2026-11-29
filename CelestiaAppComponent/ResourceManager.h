@@ -49,6 +49,8 @@ namespace winrt::CelestiaAppComponent::implementation
     struct ResourceManager : ResourceManagerT<ResourceManager>
     {
         ResourceManager(Windows::Storage::StorageFolder const& addonFolder, Windows::Storage::StorageFolder const& scriptFolder);
+        ResourceManager(Windows::Storage::StorageFolder const& addonFolder, Windows::Storage::StorageFolder const& scriptFolder, Windows::Storage::StorageFolder const& hookFolder);
+        Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVector<hstring>> InstalledLuaHooks();
 
         hstring ItemPath(CelestiaAppComponent::ResourceItem const& item);
         hstring ScriptPath(CelestiaAppComponent::ResourceItem const& item);
@@ -82,6 +84,7 @@ namespace winrt::CelestiaAppComponent::implementation
 
         Windows::Storage::StorageFolder addonFolder;
         Windows::Storage::StorageFolder scriptFolder;
+        Windows::Storage::StorageFolder hookFolder{ nullptr };
         std::unordered_map<hstring, DownloadTask> tasks;
 
         event<Windows::Foundation::EventHandler<CelestiaAppComponent::ResourceManagerDownloadProgressArgs>> downloadProgressUpdateEvent;
