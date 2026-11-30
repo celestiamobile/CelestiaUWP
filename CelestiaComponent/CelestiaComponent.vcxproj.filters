@@ -1396,6 +1396,9 @@
     <ClInclude Include="..\..\Celestia\src\celrender\ringrenderer.h">
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celrender\ringslice.h">
+      <Filter>Celestia\celrender</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\skygridrenderer.h">
       <Filter>Celestia\celrender</Filter>
     </ClInclude>

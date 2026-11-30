@@ -478,6 +478,7 @@
     <ClInclude Include="..\..\Celestia\src\celrender\referencemarkrenderer.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\rendererfwd.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\ringrenderer.h" />
+    <ClInclude Include="..\..\Celestia\src\celrender\ringslice.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\skygridrenderer.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\common\script.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\common\scriptrunner.h" />
