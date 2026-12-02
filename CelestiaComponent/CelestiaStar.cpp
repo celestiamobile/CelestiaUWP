@@ -10,6 +10,7 @@
 #include "pch.h"
 #include "CelestiaStar.h"
 #include "CelestiaUniversalCoord.h"
+#include <fmt/format.h>
 #if __has_include("CelestiaStar.g.cpp")
 #include "CelestiaStar.g.cpp"
 #endif
@@ -29,6 +30,6 @@ namespace winrt::CelestiaComponent::implementation
 
     hstring CelestiaStar::SpectralType()
     {
-        return to_hstring(static_cast<Star*>(obj)->getSpectralType());
+        return to_hstring(fmt::format("{}", static_cast<Star*>(obj)->getSpectralType()));
     }
 }

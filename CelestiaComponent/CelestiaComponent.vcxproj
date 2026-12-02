@@ -516,6 +516,7 @@
     <ClInclude Include="..\..\Celestia\src\celutil\dateformatter.h" />
     <ClInclude Include="..\..\Celestia\src\celutil\filetype.h" />
     <ClInclude Include="..\..\Celestia\src\celutil\flag.h" />
+    <ClInclude Include="..\..\Celestia\src\celutil\fmtutil.h" />
     <ClInclude Include="..\..\Celestia\src\celutil\formatnum.h" />
     <ClInclude Include="..\..\Celestia\src\celutil\fsutils.h" />
     <ClInclude Include="..\..\Celestia\src\celutil\gettext.h" />

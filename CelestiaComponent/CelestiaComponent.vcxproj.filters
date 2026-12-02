@@ -721,6 +721,9 @@
     <ClInclude Include="..\..\Celestia\src\celutil\formatnum.h">
       <Filter>Celestia\celutil</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celutil\fmtutil.h">
+      <Filter>Celestia\celutil</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celutil\fsutils.h">
       <Filter>Celestia\celutil</Filter>
     </ClInclude>
