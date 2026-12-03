@@ -71,7 +71,21 @@ namespace winrt::CelestiaAppComponent::implementation
         auto checksum = object.GetNamedString(L"checksum", L"");
         auto demoObjectName = object.GetNamedString(L"objectName", L"");
         auto mainScriptName = object.GetNamedString(L"mainScriptName", L"");
-        return CelestiaAppComponent::ResourceItem(name, id, url, checksum, type, demoObjectName, mainScriptName);
+        auto item = make_self<ResourceItem>(name, id, url, checksum, type, demoObjectName, mainScriptName);
+        auto readVersion = [&](hstring const& key) -> IJsonValue {
+            auto value = object.GetNamedValue(key, nullptr);
+            if (!value || value.ValueType() == JsonValueType::Null) return nullptr;
+            if (value.ValueType() != JsonValueType::Number) throw hresult_invalid_argument();
+            return value;
+        };
+        item->minVersion = readVersion(L"minVersion");
+        item->maxVersion = readVersion(L"maxVersion");
+        return item.as<CelestiaAppComponent::ResourceItem>();
+    }
+
+    bool ResourceItem::SupportsApiVersion(int32_t version)
+    {
+        return (!minVersion || version >= minVersion.GetNumber()) && (!maxVersion || version <= maxVersion.GetNumber());
     }
 
     JsonObject ResourceItem::JSONRepresentation()
@@ -88,6 +102,10 @@ namespace winrt::CelestiaAppComponent::implementation
             object.SetNamedValue(L"objectName", JsonValue::CreateStringValue(demoObjectName));
         if (!mainScriptName.empty())
             object.SetNamedValue(L"mainScriptName", JsonValue::CreateStringValue(mainScriptName));
+        if (minVersion)
+            object.SetNamedValue(L"minVersion", minVersion);
+        if (maxVersion)
+            object.SetNamedValue(L"maxVersion", maxVersion);
         return object;
     }
 }

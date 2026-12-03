@@ -42,6 +42,7 @@ namespace winrt::CelestiaWinUI::implementation
         Microsoft::UI::Xaml::Style defaultButtonStyle{ nullptr };
 
         void UpdateState();
+        fire_and_forget RequestDownload();
         fire_and_forget ReloadItem();
         fire_and_forget ReloadItemOnDisk();
     };

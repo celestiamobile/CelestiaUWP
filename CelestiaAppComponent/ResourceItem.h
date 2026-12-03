@@ -27,6 +27,7 @@ namespace winrt::CelestiaAppComponent::implementation
         static CelestiaAppComponent::ResourceItem TryParse(hstring const& data);
 
         Windows::Data::Json::JsonObject JSONRepresentation();
+        bool SupportsApiVersion(int32_t version);
 
     private:
         hstring name;
@@ -36,6 +37,8 @@ namespace winrt::CelestiaAppComponent::implementation
         hstring type;
         hstring demoObjectName;
         hstring mainScriptName;
+        Windows::Data::Json::IJsonValue minVersion{ nullptr };
+        Windows::Data::Json::IJsonValue maxVersion{ nullptr };
     };
 }
 

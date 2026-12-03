@@ -22,5 +22,6 @@ namespace CelestiaAppComponent
         String MainScriptName{ get; };
         static ResourceItem TryParse(String data);
         Windows.Data.Json.JsonObject JSONRepresentation{ get; };
+        Boolean SupportsApiVersion(Int32 version);
     }
 }

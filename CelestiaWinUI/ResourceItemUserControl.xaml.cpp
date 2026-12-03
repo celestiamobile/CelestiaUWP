@@ -80,7 +80,7 @@ namespace winrt::CelestiaWinUI::implementation
             resourceManager.Cancel(item);
             break;
         case ResourceItemState::None:
-            resourceManager.Download(item);
+            RequestDownload();
             break;
         default:
             break;
@@ -92,8 +92,18 @@ namespace winrt::CelestiaWinUI::implementation
 
     void ResourceItemUserControl::UpdateButton_Click(IInspectable const&, RoutedEventArgs const&)
     {
-        resourceManager.Download(item);
+        RequestDownload();
         UpdateState();
+    }
+
+    fire_and_forget ResourceItemUserControl::RequestDownload()
+    {
+        if (!item.SupportsApiVersion(CelestiaComponent::CelestiaAppCore::ApiVersion()))
+        {
+            co_await ContentDialogHelper::ShowAlert(*this, LocalizationHelper::Localize(L"This add-on is not compatible with this version of Celestia.", L""));
+            co_return;
+        }
+        resourceManager.Download(item);
     }
 
     IAsyncAction ResourceItemUserControl::RequestUninstall()
