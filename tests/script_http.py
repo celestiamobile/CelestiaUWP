@@ -57,6 +57,15 @@ class Fixture(BaseHTTPRequestHandler):
         elif self.path == "/compressed":
             body = gzip.compress(b"12345678")
             self.reply(200, [("Content-Encoding", "gzip"), ("Content-Length", str(len(body)))], body)
+        elif self.path == "/download-redirect":
+            self.reply(302, [("Location", "/download-large")], b"not part of the file")
+        elif self.path == "/download-large":
+            body = gzip.compress(b"\0x" * (512 * 1024 + 1))
+            self.reply(200, [("Content-Encoding", "gzip"), ("Content-Length", str(len(body)))], body)
+        elif self.path == "/download-error":
+            self.reply(404, [("Content-Length", "8")], b"not here")
+        elif self.path == "/download-oversize":
+            self.reply(200, [("Content-Length", str(64 * 1024 * 1024 + 1))])
         elif self.path == "/deflate":
             body = zlib.compress(b"12345678")
             self.reply(200, [("Content-Encoding", "deflate"), ("Content-Length", str(len(body)))], body)

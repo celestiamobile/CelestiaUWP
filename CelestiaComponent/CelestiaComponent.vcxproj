@@ -489,6 +489,7 @@
     <ClInclude Include="..\..\Celestia\src\celscript\common\scriptrunner.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\common\scriptmaps.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\common\httprequest.h" />
+    <ClInclude Include="..\..\Celestia\src\celscript\common\httpdownload.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\legacy\cmdparser.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\legacy\command.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\legacy\execenv.h" />

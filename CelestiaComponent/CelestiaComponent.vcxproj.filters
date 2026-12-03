@@ -1133,6 +1133,9 @@
     <ClInclude Include="..\..\Celestia\src\celscript\common\httprequest.h">
       <Filter>Celestia\celscript\common</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celscript\common\httpdownload.h">
+      <Filter>Celestia\celscript\common</Filter>
+    </ClInclude>
     <ClInclude Include="ScriptHttpRequest.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\legacy\cmdparser.h">
       <Filter>Celestia\celscript\legacy</Filter>

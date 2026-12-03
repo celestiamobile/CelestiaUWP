@@ -4,9 +4,14 @@
 #include "ScriptHttpRequest.h"
 #include "script_http_test_api.h"
 
+#include <celscript/common/httpdownload.h>
+
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <stdexcept>
 #include <string_view>
 #include <thread>
@@ -45,6 +50,72 @@ HttpResponse fetch(const HttpRequestOptions& options)
         std::this_thread::sleep_for(2ms);
     } while (std::chrono::steady_clock::now() < deadline);
     throw std::runtime_error("request stalled");
+}
+
+void testDownloads(const std::string& base)
+{
+    namespace fs = std::filesystem;
+    const auto dir = fs::absolute("script-http-" + std::to_string(GetCurrentProcessId()));
+    check(fs::create_directory(dir), "could not create isolated download directory");
+    struct Cleanup
+    {
+        fs::path dir;
+        ~Cleanup() { std::error_code ec; fs::remove_all(dir, ec); }
+    } cleanup{ dir };
+    const auto destination = dir / u8"result-\u2605";
+    const auto utf8 = destination.u8string();
+    HttpRequestOptions options;
+    options.saveTo.assign(utf8.begin(), utf8.end());
+    options.url = base + "/download-redirect";
+    auto response = fetch(options);
+    constexpr std::size_t length = 1024 * 1024 + 2;
+    check(response.status == 200 && response.body.empty() && response.error.empty() && response.download
+          && response.download->size() == length && !fs::exists(destination), "large download was not staged");
+    check(response.download->commit(), "could not publish finished download");
+    {
+        std::ifstream in(destination, std::ios::binary);
+        std::string data{ std::istreambuf_iterator<char>(in), {} };
+        check(data.size() == length, "incorrect saved length");
+        for (std::size_t i = 0; i < data.size(); ++i)
+            check(data[i] == (i % 2 == 0 ? '\0' : 'x'), "incorrect saved content");
+    }
+    fs::remove(destination);
+
+    options.url = base + "/download-error";
+    auto httpError = fetch(options);
+    check(httpError.status == 404 && httpError.error.empty() && httpError.body.empty() && !httpError.download
+          && fs::is_empty(dir), "HTTP error body was retained");
+    options.url = base + "/reset-empty";
+    auto empty = fetch(options);
+    check(empty.status == 205 && empty.error.empty() && empty.download && empty.download->size() == 0
+          && empty.download->commit() && fs::file_size(destination) == 0, "valid empty download was not staged");
+    fs::remove(destination);
+
+    for (auto path : { "/truncated", "/reset-nonzero", "/unknown-coding" })
+    {
+        options.url = base + path;
+        auto failure = fetch(options);
+        check(failure.status == 0 && !failure.error.empty() && failure.body.empty() && !failure.download
+              && fs::is_empty(dir), "invalid response left a staged download");
+    }
+    options.url = base + "/download-oversize";
+    auto overLimit = fetch(options);
+    check(overLimit.error == "HTTP response body exceeds size limit" && !overLimit.download && fs::is_empty(dir),
+          "oversize declared download was not rejected at headers");
+
+    options.url = base + "/slow";
+    auto request = startRequest(options);
+    check(request != nullptr, "could not start cancellable download");
+    auto deadline = std::chrono::steady_clock::now() + 2s;
+    while (fs::is_empty(dir) && std::chrono::steady_clock::now() < deadline)
+        std::this_thread::sleep_for(2ms);
+    check(!fs::is_empty(dir) && !fs::exists(destination), "slow download was not staged");
+    request->cancel();
+    check(!request->takeResponse(), "cancelled download was delivered");
+    deadline = std::chrono::steady_clock::now() + 2s;
+    while (!fs::is_empty(dir) && std::chrono::steady_clock::now() < deadline)
+        std::this_thread::sleep_for(2ms);
+    check(fs::is_empty(dir), "cancelled download was not discarded");
 }
 
 void testFaults(const std::string& base)
@@ -140,6 +211,7 @@ void testFaults(const std::string& base)
 
 void run(const std::string& base)
 {
+    testDownloads(base);
     HttpRequestOptions options;
     options.url = base + "/";
     options.method = "CONNECT";

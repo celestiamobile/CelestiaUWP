@@ -3,6 +3,8 @@
 
 #include "ScriptHttpRequest.h"
 
+#include <celscript/common/httpdownload.h>
+
 #include <windows.h>
 #include <shlwapi.h>
 #include <winhttp.h>
@@ -473,6 +475,44 @@ struct Work
         require(result == WAIT_OBJECT_0 + 1 && exchange.status.load() == expected, "HTTP transport failed");
     }
 
+    void readBody(Exchange& exchange, HttpResponse& response)
+    {
+        const bool saving = !options.saveTo.empty();
+        const auto limit = saving ? MaxHttpDownloadBytes : options.maxResponseBytes;
+        auto expected = decodedLength(response.headers);
+        if (response.status == 205)
+        {
+            // WinHTTP can report EOF without exposing a nonempty chunk on a 205.
+            for (const auto& field : response.headers)
+                require(!equalAscii(field.first, "Transfer-Encoding"), "Cannot verify HTTP 205 transfer framing");
+            require(expected.value_or(0) == 0, "Unexpected HTTP 205 response body");
+        }
+        require(!expected || *expected <= limit, "HTTP response body exceeds size limit");
+        std::size_t total = 0;
+        for (;;)
+        {
+            remaining();
+            auto room = limit - total;
+            auto count = response.status == 205 ? DWORD{1} : static_cast<DWORD>(std::min(room, exchange.buffer.size() - 1) + 1);
+            await(exchange, WinHttpReadData(exchange.handle.get(), exchange.buffer.data(), count, nullptr),
+                  WINHTTP_CALLBACK_STATUS_READ_COMPLETE);
+            auto received = exchange.bytes.load();
+            require(response.status != 205 || !received, "Unexpected HTTP 205 response body");
+            require(received <= room && received <= count, "HTTP response body exceeds size limit");
+            if (!received)
+            {
+                require(!expected || *expected == total, "Incomplete HTTP response body");
+                return;
+            }
+            total += received;
+            require(!expected || total <= *expected, "HTTP body exceeds Content-Length");
+            if (response.download)
+                require(response.download->write(exchange.buffer.data(), received), "Could not write HTTP download");
+            else if (!saving)
+                response.body.append(exchange.buffer.data(), received);
+        }
+    }
+
     HttpResponse perform(Network& network)
     {
         remaining();
@@ -511,7 +551,7 @@ struct Work
             DWORD status{}, size = sizeof(status);
             require(WinHttpQueryHeaders(handle, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, nullptr,
                                         &status, &size, nullptr), "Could not read HTTP status");
-            HttpResponse response{ static_cast<int>(status), responseHeaders(handle), {}, {} };
+            HttpResponse response{ static_cast<int>(status), responseHeaders(handle), {}, {}, {} };
             if (status == 301 || status == 302 || status == 303 || status == 307 || status == 308)
             {
                 const std::string* location = nullptr;
@@ -539,35 +579,21 @@ struct Work
                 }
             }
 
-            if (method == L"HEAD" || (status >= 100 && status < 200) || status == 204 || status == 304)
-                return response;
-            auto expected = decodedLength(response.headers);
-            if (status == 205)
-            {
-                // WinHTTP can report EOF without exposing a nonempty chunk on a 205.
-                for (const auto& field : response.headers)
-                    require(!equalAscii(field.first, "Transfer-Encoding"), "Cannot verify HTTP 205 transfer framing");
-                require(expected.value_or(0) == 0, "Unexpected HTTP 205 response body");
-            }
-            require(!expected || *expected <= options.maxResponseBytes, "HTTP response body exceeds size limit");
-            for (;;)
+            if (!options.saveTo.empty() && status >= 200 && status < 300)
             {
                 remaining();
-                auto room = options.maxResponseBytes - response.body.size();
-                auto count = status == 205 ? DWORD{1} : static_cast<DWORD>(std::min(room, exchange.buffer.size() - 1) + 1);
-                await(exchange, WinHttpReadData(handle, exchange.buffer.data(), count, nullptr),
-                      WINHTTP_CALLBACK_STATUS_READ_COMPLETE);
-                auto received = exchange.bytes.load();
-                require(status != 205 || !received, "Unexpected HTTP 205 response body");
-                require(received <= room && received <= count, "HTTP response body exceeds size limit");
-                if (!received)
-                {
-                    require(!expected || *expected == response.body.size(), "Incomplete HTTP response body");
-                    return response;
-                }
-                require(!expected || response.body.size() + received <= *expected, "HTTP body exceeds Content-Length");
-                response.body.append(exchange.buffer.data(), received);
+                response.download = HttpDownload::create(options.saveTo);
+                require(response.download != nullptr, "Could not create HTTP download");
             }
+            if (method != L"HEAD" && !(status >= 100 && status < 200) && status != 204 && status != 304)
+                readBody(exchange, response);
+            if (response.download)
+            {
+                remaining();
+                require(response.download->finish(), "Could not finish HTTP download");
+            }
+            remaining();
+            return response;
         }
     }
 
