@@ -515,6 +515,7 @@
       <Filter>Celestia\celastro</Filter>
     </ClCompile>
     <ClCompile Include="CelestiaAppCore.cpp" />
+    <ClCompile Include="ScriptHttpRequest.cpp" />
     <ClCompile Include="$(GeneratedFilesDir)module.g.cpp" />
     <ClCompile Include="CelestiaAstroObject.cpp" />
     <ClCompile Include="CelestiaBody.cpp" />
@@ -602,6 +603,9 @@
       <Filter>Celestia\celestia</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_gl.cpp">
+      <Filter>Celestia\celscript\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_http.cpp">
       <Filter>Celestia\celscript\lua</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celscript\lua\glcompat.cpp">
@@ -1126,6 +1130,10 @@
     <ClInclude Include="..\..\Celestia\src\celscript\common\scriptmaps.h">
       <Filter>Celestia\celscript\common</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celscript\common\httprequest.h">
+      <Filter>Celestia\celscript\common</Filter>
+    </ClInclude>
+    <ClInclude Include="ScriptHttpRequest.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\legacy\cmdparser.h">
       <Filter>Celestia\celscript\legacy</Filter>
     </ClInclude>
@@ -1322,6 +1330,9 @@
       <Filter>Celestia\celestia</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_gl.h">
+      <Filter>Celestia\celscript\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_http.h">
       <Filter>Celestia\celscript\lua</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celscript\lua\glcompat.h">

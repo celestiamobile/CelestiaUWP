@@ -23,6 +23,7 @@
 #endif
 #include <icu.h>
 #include "CelestiaAppCore.h"
+#include "ScriptHttpRequest.h"
 #include "CelestiaSelection.h"
 #if __has_include("CelestiaAppCore.g.cpp")
 #include "CelestiaAppCore.g.cpp"
@@ -103,6 +104,7 @@ namespace winrt::CelestiaComponent::implementation
     CelestiaAppCore::CelestiaAppCore() : CelestiaAppCoreT<CelestiaAppCore>(), sim(nullptr)
     {
         core = new CelestiaCore;
+        core->setHttpRequestHandler(CreateScriptHttpRequestHandler());
         core->setContextMenuHandler(new AppCoreContextMenuHandler(get_weak()));
         core->setAlerter(new AppCoreAlerter(get_weak()));
         core->setCursorHandler(new AppCoreCursorHandler(get_weak()));
