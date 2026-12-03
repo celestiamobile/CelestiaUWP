@@ -106,6 +106,7 @@ namespace winrt::CelestiaComponent::implementation
         hstring RenderInfo();
         int64_t Pointer();
 
+        static int32_t ApiVersion();
         static void InitGL();
         static hstring Language();
         static void SetLocaleDirectory(hstring const& localeDirectory, hstring const& locale);

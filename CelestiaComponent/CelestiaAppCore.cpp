@@ -441,6 +441,11 @@ namespace winrt::CelestiaComponent::implementation
         return reinterpret_cast<int64_t>(core);
     }
 
+    int32_t CelestiaAppCore::ApiVersion()
+    {
+        return CelestiaCore::apiVersion();
+    }
+
     void CelestiaAppCore::InitGL()
     {
         celestia::gl::init();

@@ -191,6 +191,7 @@ namespace CelestiaComponent
         String RenderInfo{ get; };
         Int64 Pointer{ get; };
 
+        static Int32 ApiVersion();
         static void InitGL();
         static String Language{ get; };
         static void SetLocaleDirectory(String localeDirectory, String locale);
