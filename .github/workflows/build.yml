@@ -30,6 +30,7 @@ concurrency:
 env:
   DEPENDENCY_VERSION: '1.0.43'
   ANGLE_VERSION: '1.1.52'
+  SENTRY_CLI_VERSION: '3.8.2'
   CONTENT_COMMIT_HASH: 'b1242ed674ab97a6f261d4896fc9f18a79d819cd'
 
 jobs:
@@ -106,7 +107,9 @@ jobs:
       - name: Install Build Dependencies
         run: |
           choco install imagemagick --yes --no-progress
-          npm install --global @sentry/cli --no-audit --no-fund
+          npm install --global --prefix "$env:RUNNER_TEMP\sentry" "@sentry/cli@$env:SENTRY_CLI_VERSION" --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "$env:RUNNER_TEMP\sentry\sentry-cli.cmd" --version
 
       - name: Checkout Branch
         if: github.event_name != 'pull_request'
@@ -242,7 +245,7 @@ jobs:
         working-directory: '${{ github.workspace }}\CelestiaUWP'
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-        run: sentry-cli debug-files upload -o celestia-vs -p windows --include-sources Symbols AppBinaries
+        run: call "%RUNNER_TEMP%\sentry\sentry-cli.cmd" debug-files upload -o celestia-vs -p windows --include-sources Symbols AppBinaries
 
       - name: Bundle
         shell: pwsh
@@ -322,7 +325,9 @@ jobs:
       - name: Install Build Dependencies
         run: |
           choco install imagemagick --yes --no-progress
-          npm install --global @sentry/cli --no-audit --no-fund
+          npm install --global --prefix "$env:RUNNER_TEMP\sentry" "@sentry/cli@$env:SENTRY_CLI_VERSION" --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "$env:RUNNER_TEMP\sentry\sentry-cli.cmd" --version
 
       - name: Checkout Branch
         if: github.event_name != 'pull_request'
@@ -477,7 +482,7 @@ jobs:
         working-directory: '${{ github.workspace }}\CelestiaUWP'
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-        run: sentry-cli debug-files upload -o celestia-vs -p windows --include-sources Symbols AppBinaries
+        run: call "%RUNNER_TEMP%\sentry\sentry-cli.cmd" debug-files upload -o celestia-vs -p windows --include-sources Symbols AppBinaries
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v7
