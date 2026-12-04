@@ -396,6 +396,7 @@
     <ClInclude Include="..\..\Celestia\src\celengine\universe.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\urlmanager.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\videooverlay.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\videoplayback.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\viewporteffect.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\virtualtex.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\visibleregion.h" />
@@ -502,6 +503,7 @@
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_gl.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_http.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_hud.h" />
+    <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_video.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_internal.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_misc.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_object.h" />
@@ -723,6 +725,7 @@
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_gl.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_http.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_hud.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_video.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_misc.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_object.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_observer.cpp" />

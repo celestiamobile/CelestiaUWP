@@ -611,6 +611,9 @@
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_hud.cpp">
       <Filter>Celestia\celscript\lua</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_video.cpp">
+      <Filter>Celestia\celscript\lua</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celscript\lua\glcompat.cpp">
       <Filter>Celestia\celscript\lua</Filter>
     </ClCompile>
@@ -1112,6 +1115,9 @@
     <ClInclude Include="..\..\Celestia\src\celengine\videooverlay.h">
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celengine\videoplayback.h">
+      <Filter>Celestia\celengine</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\viewporteffect.h">
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
@@ -1342,6 +1348,9 @@
       <Filter>Celestia\celscript\lua</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_hud.h">
+      <Filter>Celestia\celscript\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_video.h">
       <Filter>Celestia\celscript\lua</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celscript\lua\glcompat.h">
