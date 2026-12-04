@@ -501,6 +501,7 @@
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_frame.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_gl.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_http.h" />
+    <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_hud.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_internal.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_misc.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_object.h" />
@@ -721,6 +722,7 @@
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_frame.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_gl.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_http.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_hud.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_misc.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_object.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_observer.cpp" />

@@ -608,6 +608,9 @@
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_http.cpp">
       <Filter>Celestia\celscript\lua</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_hud.cpp">
+      <Filter>Celestia\celscript\lua</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celscript\lua\glcompat.cpp">
       <Filter>Celestia\celscript\lua</Filter>
     </ClCompile>
@@ -1336,6 +1339,9 @@
       <Filter>Celestia\celscript\lua</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_http.h">
+      <Filter>Celestia\celscript\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_hud.h">
       <Filter>Celestia\celscript\lua</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celscript\lua\glcompat.h">
