@@ -82,8 +82,10 @@ namespace winrt::CelestiaComponent::implementation
         void CursorWarping(bool enabled);
         void MouseMove(float x, float y, CelestiaComponent::CelestiaMouseButton button);
         void MouseButtonUp(float x, float y, CelestiaComponent::CelestiaMouseButton button);
+        void MouseButtonCancel(float x, float y, CelestiaComponent::CelestiaMouseButton button);
         void MouseButtonDown(float x, float y, CelestiaComponent::CelestiaMouseButton button);
         void MouseWheel(float motion, int32_t modifiers);
+        void InteractionUpdate(CelestiaComponent::CelestiaInteractionPhase phase, double timestamp, double inputAge);
         void CharEnter(int16_t input);
         void CharEnter(int16_t input, int32_t modifiers);
         void KeyUp(int32_t key, int32_t modifiers);
@@ -419,6 +421,8 @@ namespace winrt::CelestiaComponent::implementation
         void EnableRayBasedDragging(bool value);
         bool EnableFocusZooming();
         void EnableFocusZooming(bool value);
+        bool EnableInteractionInertia();
+        void EnableInteractionInertia(bool value);
         bool EnableAlignCameraToSurfaceOnLand();
         void EnableAlignCameraToSurfaceOnLand(bool value);
 

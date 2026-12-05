@@ -62,7 +62,7 @@ namespace winrt::CelestiaWinUI::implementation
         return items;
     }
 
-    SettingsUserControl::SettingsUserControl(CelestiaAppCore const& appCore, CelestiaRenderer const& renderer, AppSettings const& appSettings, Microsoft::Windows::Storage::ApplicationDataContainer const& localSettings, Collections::IVector<hstring> const& availableLanguages, IReference<int32_t> maximumDisplayFrequency, DisplayInformation const& displayInformation, CelestiaWinUI::SettingParameter const& parameter) : parameter(parameter)
+    SettingsUserControl::SettingsUserControl(CelestiaAppCore const& appCore, CelestiaRenderer const& renderer, AppSettings const& appSettings, Microsoft::Windows::Storage::ApplicationDataContainer const& localSettings, Collections::IVector<hstring> const& availableLanguages, IReference<int32_t> maximumDisplayFrequency, DisplayInformation const& displayInformation, CelestiaWinUI::FeatureFlags const& featureFlags, CelestiaWinUI::SettingParameter const& parameter) : parameter(parameter)
     {
         itemGroups = single_threaded_observable_vector<CelestiaWinUI::SettingsNavigationItemGroup>();
         std::vector<IInspectable> displaySettingItems =
@@ -410,6 +410,10 @@ namespace winrt::CelestiaWinUI::implementation
             AppSettingsBooleanItem(LocalizationHelper::Localize(L"Hide Cursor During Dragging", L""), appSettings, AppSettingBooleanEntry::HideCursorDuringDragging, localSettings, LocalizationHelper::Localize(L"Hide the mouse cursor during dragging", L"")),
             AppSettingsBooleanItem(LocalizationHelper::Localize(L"Infinite Dragging", L""), appSettings, AppSettingBooleanEntry::InfiniteDragging, localSettings, LocalizationHelper::Localize(L"Mouse cursor is warped to the location when the dragging starts. Only effective when the cursor is hidden during dragging", L"")),
         });
+        if (featureFlags.InteractionInertia())
+        {
+            interactionSettingItemGroupItems.InsertAt(4, AppCoreBooleanItem(LocalizationHelper::Localize(L"Interaction Inertia", L""), appCore, renderer, CelestiaComponent::CelestiaSettingBooleanEntry::EnableInteractionInertia, localSettings, LocalizationHelper::Localize(L"Continue camera movement after releasing a drag", L"")));
+        }
         itemGroups.Append(CelestiaWinUI::SettingsNavigationItemGroup(LocalizationHelper::Localize(L"Interaction", L"Settings for interaction"), Symbol::TouchPointer, interactionSettingItemGroupItems));
 
         auto cameraSettingItemGroupItems = single_threaded_observable_vector<IInspectable>();

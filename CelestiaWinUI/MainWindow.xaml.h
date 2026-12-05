@@ -65,6 +65,8 @@ namespace winrt::CelestiaWinUI::implementation
         std::optional<Windows::Foundation::Point> lastMousePosition{ std::nullopt };
         std::optional<Windows::Foundation::Point> lastMouseGlobalPosition{ std::nullopt };
         std::optional<CelestiaComponent::CelestiaMouseButton> currentPressedButton{ std::nullopt };
+        std::optional<uint32_t> currentPointerId{ std::nullopt };
+        Windows::UI::ViewManagement::UISettings motionSettings{ nullptr };
         Windows::Storage::StorageFile scriptFileToOpen{ nullptr };
         Windows::Foundation::Uri urlToOpen{ nullptr };
         bool isXbox{ false };
@@ -129,6 +131,7 @@ namespace winrt::CelestiaWinUI::implementation
         void GLView_PointerPressed(Windows::Foundation::IInspectable const& sender, Microsoft::UI::Xaml::Input::PointerRoutedEventArgs const& args);
         void GLView_PointerMoved(Windows::Foundation::IInspectable const& sender, Microsoft::UI::Xaml::Input::PointerRoutedEventArgs const& args);
         void GLView_PointerReleased(Windows::Foundation::IInspectable const& sender, Microsoft::UI::Xaml::Input::PointerRoutedEventArgs const& args);
+        void CancelInteraction();
         void GLView_PointerWheelChanged(Windows::Foundation::IInspectable const& sender, Microsoft::UI::Xaml::Input::PointerRoutedEventArgs const& args);
         void FocusManager_GotFocus(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::Input::FocusManagerGotFocusEventArgs const& args);
         void FocusHelperControl_CharacterReceived(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::Input::CharacterReceivedRoutedEventArgs const& args);

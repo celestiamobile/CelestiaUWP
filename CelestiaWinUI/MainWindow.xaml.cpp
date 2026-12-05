@@ -15,6 +15,7 @@
 
 #include <fmt/format.h>
 #include <fmt/printf.h>
+#include <chrono>
 #include <shlobj_core.h>
 #pragma comment(lib, "shell32.lib")
 
@@ -116,15 +117,7 @@ namespace winrt::CelestiaWinUI::implementation
 
     void MainWindow::ResetPointerInteraction()
     {
-        lastMousePosition = std::nullopt;
-        lastMouseGlobalPosition = std::nullopt;
-        currentPressedButton = std::nullopt;
-        GLView().ReleasePointerCaptures();
-        if (isMouseHidden)
-        {
-            GLView().as<IUIElementProtected>().ProtectedCursor(Microsoft::UI::Input::InputSystemCursor::Create(Microsoft::UI::Input::InputSystemCursorShape::Arrow));
-            isMouseHidden = false;
-        }
+        CancelInteraction();
     }
 
     void MainWindow::WillActivate(Microsoft::Windows::AppLifecycle::AppActivationArguments const& args)
@@ -433,51 +426,57 @@ namespace winrt::CelestiaWinUI::implementation
 
     void MainWindow::ApplySettings(JsonObject const& defaultSettings)
     {
-        if (defaultSettings == nullptr) return;
         auto localSettings = AppDataHelper::LocalSettings();
         auto values = localSettings.Values();
-        if (!unbox_value_or<bool>(values.TryLookup(L"StarColorsIlluminantEMigrated"), false))
+        if (defaultSettings != nullptr)
         {
-            auto starColors = unbox_value_or<int32_t>(values.TryLookup(L"StarColors"), 0);
-            if (starColors >= 1 && starColors <= 3)
-                values.Insert(L"StarColors", box_value(starColors + 1));
-            values.Insert(L"StarColorsIlluminantEMigrated", box_value(true));
+            if (!unbox_value_or<bool>(values.TryLookup(L"StarColorsIlluminantEMigrated"), false))
+            {
+                auto starColors = unbox_value_or<int32_t>(values.TryLookup(L"StarColors"), 0);
+                if (starColors >= 1 && starColors <= 3)
+                    values.Insert(L"StarColors", box_value(starColors + 1));
+                values.Insert(L"StarColorsIlluminantEMigrated", box_value(true));
+            }
+            for (const auto& [key, value] : defaultSettings)
+            {
+                auto customSetting = localSettings.Values().TryLookup(key);
+                auto potentialBooleanEntry = CelestiaExtension::GetBooleanEntryByName(key);
+                if (potentialBooleanEntry != CelestiaSettingBooleanEntry::None)
+                {
+                    bool currentValue = false;
+                    if (value.ValueType() == JsonValueType::Boolean)
+                        currentValue = value.GetBoolean();
+                    else
+                        currentValue = value.GetNumber() > 0.5;
+                    if (customSetting != nullptr)
+                        currentValue = unbox_value_or<bool>(customSetting, currentValue);
+                    CelestiaExtension::SetCelestiaBooleanValue(appCore, potentialBooleanEntry, currentValue);
+                    continue;
+                }
+                auto potentialInt32Entry = CelestiaExtension::GetInt32EntryByName(key);
+                if (potentialInt32Entry != CelestiaSettingInt32Entry::None)
+                {
+                    int32_t currentValue = static_cast<int32_t>(value.GetNumber());
+                    if (customSetting != nullptr)
+                        currentValue = unbox_value_or<int32_t>(customSetting, currentValue);
+                    CelestiaExtension::SetCelestiaInt32Value(appCore, potentialInt32Entry, currentValue);
+                    continue;
+                }
+                auto potentialSingleEntry = CelestiaExtension::GetSingleEntryByName(key);
+                if (potentialSingleEntry != CelestiaSettingSingleEntry::None)
+                {
+                    float currentValue = static_cast<float>(value.GetNumber());
+                    if (customSetting != nullptr)
+                        currentValue = unbox_value_or<float>(customSetting, currentValue);
+                    CelestiaExtension::SetCelestiaSingleValue(appCore, potentialSingleEntry, currentValue);
+                    continue;
+                }
+            }
         }
-        for (const auto& [key, value] : defaultSettings)
-        {
-            auto customSetting = localSettings.Values().TryLookup(key);
-            auto potentialBooleanEntry = CelestiaExtension::GetBooleanEntryByName(key);
-            if (potentialBooleanEntry != CelestiaSettingBooleanEntry::None)
-            {
-                bool currentValue = false;
-                if (value.ValueType() == JsonValueType::Boolean)
-                    currentValue = value.GetBoolean();
-                else
-                    currentValue = value.GetNumber() > 0.5;
-                if (customSetting != nullptr)
-                    currentValue = unbox_value_or<bool>(customSetting, currentValue);
-                CelestiaExtension::SetCelestiaBooleanValue(appCore, potentialBooleanEntry, currentValue);
-                continue;
-            }
-            auto potentialInt32Entry = CelestiaExtension::GetInt32EntryByName(key);
-            if (potentialInt32Entry != CelestiaSettingInt32Entry::None)
-            {
-                int32_t currentValue = static_cast<int32_t>(value.GetNumber());
-                if (customSetting != nullptr)
-                    currentValue = unbox_value_or<int32_t>(customSetting, currentValue);
-                CelestiaExtension::SetCelestiaInt32Value(appCore, potentialInt32Entry, currentValue);
-                continue;
-            }
-            auto potentialSingleEntry = CelestiaExtension::GetSingleEntryByName(key);
-            if (potentialSingleEntry != CelestiaSettingSingleEntry::None)
-            {
-                float currentValue = static_cast<float>(value.GetNumber());
-                if (customSetting != nullptr)
-                    currentValue = unbox_value_or<float>(customSetting, currentValue);
-                CelestiaExtension::SetCelestiaSingleValue(appCore, potentialSingleEntry, currentValue);
-                continue;
-            }
-        }
+
+        // Apply the rollout gate last, even if defaults are unavailable; never save the forced value.
+        auto inertiaKey = CelestiaExtension::GetNameByBooleanEntry(CelestiaSettingBooleanEntry::EnableInteractionInertia);
+        appCore.EnableInteractionInertia(featureFlags.InteractionInertia() && unbox_value_or<bool>(values.TryLookup(inertiaKey), true));
     }
 
     void MainWindow::ShowLoadingFailure()
@@ -554,7 +553,27 @@ namespace winrt::CelestiaWinUI::implementation
         GLView().PointerPressed({ get_weak(), &MainWindow::GLView_PointerPressed });
         GLView().PointerMoved({ get_weak(), &MainWindow::GLView_PointerMoved });
         GLView().PointerReleased({ get_weak(), &MainWindow::GLView_PointerReleased });
+        GLView().PointerCanceled([weak_this{ get_weak() }](IInspectable const&, Input::PointerRoutedEventArgs const& args)
+            {
+                if (auto strong_this = weak_this.get(); strong_this &&
+                    args.Pointer().PointerDeviceType() == Microsoft::UI::Input::PointerDeviceType::Mouse &&
+                    strong_this->currentPointerId == args.Pointer().PointerId())
+                    strong_this->CancelInteraction();
+            });
+        GLView().PointerCaptureLost([weak_this{ get_weak() }](IInspectable const&, Input::PointerRoutedEventArgs const& args)
+            {
+                if (auto strong_this = weak_this.get(); strong_this &&
+                    args.Pointer().PointerDeviceType() == Microsoft::UI::Input::PointerDeviceType::Mouse &&
+                    strong_this->currentPointerId == args.Pointer().PointerId())
+                    strong_this->CancelInteraction();
+            });
+        Activated([weak_this{ get_weak() }](IInspectable const&, WindowActivatedEventArgs const& args)
+            {
+                if (auto strong_this = weak_this.get(); strong_this && args.WindowActivationState() == WindowActivationState::Deactivated)
+                    strong_this->CancelInteraction();
+            });
         GLView().PointerWheelChanged({ get_weak(), &MainWindow::GLView_PointerWheelChanged });
+        motionSettings = UISettings();
 
         FocusHelperControl().Focus(FocusState::Programmatic);
         isGLViewFocused = true;
@@ -568,6 +587,8 @@ namespace winrt::CelestiaWinUI::implementation
             {
                 auto strong_this{ weak_this.get() };
                 if (strong_this == nullptr) return;
+                if (strong_this->appCore.EnableInteractionInertia() && !strong_this->motionSettings.AnimationsEnabled())
+                    strong_this->appCore.InteractionUpdate(CelestiaInteractionPhase::Cancel, 0.0, 0.0);
                 if (!strong_this->isGLViewFocused) return;
                 strong_this->gamepadManager.PollGamepad(strong_this->appCore);
             });
@@ -1764,7 +1785,7 @@ namespace winrt::CelestiaWinUI::implementation
         auto languages = single_threaded_vector<hstring>();
         languages.ReplaceAll(availableLanguages);
         Window window;
-        SettingsUserControl userControl{ appCore, renderer, appSettings, AppDataHelper::LocalSettings(), languages, MaximumDisplayFrequency(), displayInformation, SettingParameter([weak_window{make_weak(window)}]()
+        SettingsUserControl userControl{ appCore, renderer, appSettings, AppDataHelper::LocalSettings(), languages, MaximumDisplayFrequency(), displayInformation, featureFlags, SettingParameter([weak_window{make_weak(window)}]()
             {
                 return weak_window.get();
             }) };
@@ -2227,36 +2248,61 @@ namespace winrt::CelestiaWinUI::implementation
 
     void MainWindow::GLView_PointerPressed(IInspectable const& sender, Input::PointerRoutedEventArgs const& args)
     {
+        if (isClosed || !readyForInput) return;
+        renderer.EnqueueTask([weak_this{ get_weak() }]()
+            {
+                if (auto strong_this = weak_this.get())
+                    strong_this->appCore.InteractionUpdate(CelestiaInteractionPhase::Cancel, 0.0, 0.0);
+            });
         if (args.Pointer().PointerDeviceType() == Microsoft::UI::Input::PointerDeviceType::Mouse)
         {
-            auto properties{ args.GetCurrentPoint(sender.as<UIElement>()).Properties() };
+            auto point = args.GetCurrentPoint(sender.as<UIElement>());
+            auto properties = point.Properties();
             std::optional<CelestiaMouseButton> newButtonPressed = std::nullopt;
-            if (properties.IsLeftButtonPressed() && currentPressedButton != CelestiaMouseButton::Left)
+            switch (properties.PointerUpdateKind())
             {
+            case Microsoft::UI::Input::PointerUpdateKind::LeftButtonPressed:
                 newButtonPressed = CelestiaMouseButton::Left;
-            }
-            else if (properties.IsRightButtonPressed() && currentPressedButton != CelestiaMouseButton::Right)
-            {
+                break;
+            case Microsoft::UI::Input::PointerUpdateKind::RightButtonPressed:
                 newButtonPressed = CelestiaMouseButton::Right;
-            }
-            else if (properties.IsMiddleButtonPressed() && currentPressedButton != CelestiaMouseButton::Middle)
-            {
+                break;
+            case Microsoft::UI::Input::PointerUpdateKind::MiddleButtonPressed:
                 newButtonPressed = CelestiaMouseButton::Middle;
+                break;
+            case Microsoft::UI::Input::PointerUpdateKind::Other:
+                if (properties.IsLeftButtonPressed())
+                    newButtonPressed = CelestiaMouseButton::Left;
+                else if (properties.IsRightButtonPressed())
+                    newButtonPressed = CelestiaMouseButton::Right;
+                else if (properties.IsMiddleButtonPressed())
+                    newButtonPressed = CelestiaMouseButton::Middle;
+                break;
+            default:
+                break;
             }
             if (newButtonPressed.has_value())
             {
-                auto currentButton = currentPressedButton;
+                if (currentPressedButton.has_value())
+                    CancelInteraction();
                 currentPressedButton = newButtonPressed;
-                auto position{ args.GetCurrentPoint(sender.as<UIElement>()).Position() };
+                currentPointerId = args.Pointer().PointerId();
+                auto position = point.Position();
                 auto scaledPosition = Point(position.X * scale, position.Y * scale);
+                auto timestamp = static_cast<double>(point.Timestamp()) / 1000000.0;
+                auto phase = motionSettings.AnimationsEnabled() &&
+                    (static_cast<int>(properties.IsLeftButtonPressed()) + static_cast<int>(properties.IsRightButtonPressed()) +
+                        static_cast<int>(properties.IsMiddleButtonPressed()) == 1) &&
+                    !properties.IsXButton1Pressed() && !properties.IsXButton2Pressed() ?
+                    CelestiaInteractionPhase::Begin : CelestiaInteractionPhase::Cancel;
 
-                renderer.EnqueueTask([weak_this{ get_weak() }, scaledPosition, currentButton, newButtonPressed]()
+                renderer.EnqueueTask([weak_this{ get_weak() }, scaledPosition, newButtonPressed, timestamp, phase]()
                     {
                         auto strong_this{ weak_this.get() };
                         if (strong_this == nullptr) return;
-                        if (currentButton.has_value())
-                            strong_this->appCore.MouseButtonUp(static_cast<float>(scaledPosition.X), static_cast<float>(scaledPosition.Y), currentButton.value());
+                        strong_this->appCore.CursorWarping(false);
                         strong_this->appCore.MouseButtonDown(static_cast<float>(scaledPosition.X), static_cast<float>(scaledPosition.Y), newButtonPressed.value());
+                        strong_this->appCore.InteractionUpdate(phase, timestamp, 0.0);
                     });
 
                 lastMousePosition = position;
@@ -2276,25 +2322,42 @@ namespace winrt::CelestiaWinUI::implementation
                     GLView().as<IUIElementProtected>().ProtectedCursor().Close();
                     isMouseHidden = true;
                 }
-                GLView().CapturePointer(args.Pointer());
+                if (!GLView().CapturePointer(args.Pointer()))
+                    CancelInteraction();
             }
         }
     }
 
     void MainWindow::GLView_PointerMoved(IInspectable const& sender, Input::PointerRoutedEventArgs const& args)
     {
+        if (isClosed || !readyForInput) return;
         if (args.Pointer().PointerDeviceType() == Microsoft::UI::Input::PointerDeviceType::Mouse)
         {
-            if (!lastMousePosition.has_value() || !currentPressedButton.has_value()) return;
+            if (!lastMousePosition.has_value() || !currentPressedButton.has_value() ||
+                currentPointerId != args.Pointer().PointerId()) return;
 
-            auto properties = args.GetCurrentPoint(sender.as<UIElement>()).Properties();
-            auto position = args.GetCurrentPoint(sender.as<UIElement>()).Position();
+            auto point = args.GetCurrentPoint(sender.as<UIElement>());
+            auto properties = point.Properties();
+            bool buttonDown = currentPressedButton == CelestiaMouseButton::Left ? properties.IsLeftButtonPressed() :
+                currentPressedButton == CelestiaMouseButton::Right ? properties.IsRightButtonPressed() : properties.IsMiddleButtonPressed();
+            if (!buttonDown)
+            {
+                CancelInteraction();
+                return;
+            }
+            auto phase = motionSettings.AnimationsEnabled() &&
+                (static_cast<int>(properties.IsLeftButtonPressed()) + static_cast<int>(properties.IsRightButtonPressed()) +
+                    static_cast<int>(properties.IsMiddleButtonPressed()) == 1) &&
+                !properties.IsXButton1Pressed() && !properties.IsXButton2Pressed() ?
+                CelestiaInteractionPhase::Update : CelestiaInteractionPhase::Cancel;
+            auto position = point.Position();
             auto scaledPosition = Point(position.X * scale, position.Y * scale);
             auto oldPosition = lastMousePosition.value();
             auto oldScaledPosition = Point(oldPosition.X * scale, oldPosition.Y * scale);
             auto x = scaledPosition.X - oldScaledPosition.X;
             auto y = scaledPosition.Y - oldScaledPosition.Y;
             auto button = currentPressedButton.value();
+            auto timestamp = static_cast<double>(point.Timestamp()) / 1000000.0;
 
             bool cursorWarping = false;
             if (appSettings.InfiniteDragging() && lastMouseGlobalPosition.has_value())
@@ -2313,11 +2376,12 @@ namespace winrt::CelestiaWinUI::implementation
                 lastMousePosition = position;
             }
 
-            renderer.EnqueueTask([weak_this{ get_weak() }, x, y, button, cursorWarping]()
+            renderer.EnqueueTask([weak_this{ get_weak() }, x, y, button, cursorWarping, timestamp, phase]()
                 {
                     auto strong_this{ weak_this.get() };
                     if (strong_this == nullptr) return;
                     strong_this->appCore.CursorWarping(cursorWarping);
+                    strong_this->appCore.InteractionUpdate(phase, timestamp, 0.0);
                     strong_this->appCore.MouseMove(static_cast<float>(x), static_cast<float>(y), button);
                 });
         }
@@ -2325,10 +2389,12 @@ namespace winrt::CelestiaWinUI::implementation
 
     void MainWindow::GLView_PointerReleased(IInspectable const& sender, Input::PointerRoutedEventArgs const& args)
     {
+        if (isClosed || !readyForInput) return;
         if (args.Pointer().PointerDeviceType() == Microsoft::UI::Input::PointerDeviceType::Mouse)
         {
-            if (!currentPressedButton.has_value()) return;
-            auto properties = args.GetCurrentPoint(sender.as<UIElement>()).Properties();
+            if (!currentPressedButton.has_value() || currentPointerId != args.Pointer().PointerId()) return;
+            auto point = args.GetCurrentPoint(sender.as<UIElement>());
+            auto properties = point.Properties();
             bool buttonReleased = false;
             if (currentPressedButton == CelestiaMouseButton::Left)
             {
@@ -2346,16 +2412,31 @@ namespace winrt::CelestiaWinUI::implementation
             if (buttonReleased)
             {
                 auto button = currentPressedButton.value();
-                auto position = args.GetCurrentPoint(sender.as<UIElement>()).Position();
+                auto position = point.Position();
                 auto scaledPosition = Point(position.X * scale, position.Y * scale);
-                renderer.EnqueueTask([weak_this{ get_weak() }, scaledPosition, button]()
+                auto timestamp = static_cast<double>(point.Timestamp()) / 1000000.0;
+                // Include time spent waiting on the UI thread, not just the render queue.
+                auto enqueuedAt = std::chrono::steady_clock::now();
+                auto eventAge = static_cast<double>(GetTickCount64()) / 1000.0 - timestamp;
+                if (eventAge < 0.0)
+                    eventAge = 0.0;
+                bool allowInertia = motionSettings.AnimationsEnabled() &&
+                    !properties.IsLeftButtonPressed() && !properties.IsRightButtonPressed() &&
+                    !properties.IsMiddleButtonPressed() && !properties.IsXButton1Pressed() && !properties.IsXButton2Pressed();
+                renderer.EnqueueTask([weak_this{ get_weak() }, scaledPosition, button, timestamp, eventAge, enqueuedAt, allowInertia]()
                     {
                         auto strong_this{ weak_this.get() };
                         if (strong_this == nullptr) return;
+                        strong_this->appCore.CursorWarping(false);
+                        if (!allowInertia)
+                            strong_this->appCore.InteractionUpdate(CelestiaInteractionPhase::Cancel, 0.0, 0.0);
                         strong_this->appCore.MouseButtonUp(static_cast<float>(scaledPosition.X), static_cast<float>(scaledPosition.Y), button);
+                        auto inputAge = eventAge + std::chrono::duration<double>(std::chrono::steady_clock::now() - enqueuedAt).count();
+                        strong_this->appCore.InteractionUpdate(CelestiaInteractionPhase::End, timestamp, inputAge);
                     });
                 lastMousePosition = std::nullopt;
                 currentPressedButton = std::nullopt;
+                currentPointerId = std::nullopt;
                 lastMouseGlobalPosition = std::nullopt;
 
                 if (isMouseHidden)
@@ -2370,12 +2451,43 @@ namespace winrt::CelestiaWinUI::implementation
 
     void MainWindow::GLView_PointerWheelChanged(IInspectable const& sender, Input::PointerRoutedEventArgs const& args)
     {
+        if (isClosed || !readyForInput) return;
         auto delta = args.GetCurrentPoint(sender.as<UIElement>()).Properties().MouseWheelDelta();
         renderer.EnqueueTask([weak_this{ get_weak() }, delta]()
             {
                 auto strong_this{ weak_this.get() };
                 if (strong_this == nullptr) return;
                 strong_this->appCore.MouseWheel(delta > 0 ? -1.0f : 1.0f, 0);
+            });
+    }
+
+    void MainWindow::CancelInteraction()
+    {
+        auto button = currentPressedButton;
+        auto position = lastMousePosition.value_or(Point{});
+        auto scaledPosition = Point(position.X * scale, position.Y * scale);
+        currentPressedButton = std::nullopt;
+        currentPointerId = std::nullopt;
+        lastMousePosition = std::nullopt;
+        lastMouseGlobalPosition = std::nullopt;
+        if (isMouseHidden)
+        {
+            GLView().as<IUIElementProtected>().ProtectedCursor(Microsoft::UI::Input::InputSystemCursor::Create(Microsoft::UI::Input::InputSystemCursorShape::Arrow));
+            isMouseHidden = false;
+        }
+        if (button.has_value())
+            GLView().ReleasePointerCaptures();
+        if (renderer == nullptr) return;
+        renderer.EnqueueTask([weak_this{ get_weak() }, button, scaledPosition]()
+            {
+                if (auto strong_this = weak_this.get())
+                {
+                    strong_this->appCore.CursorWarping(false);
+                    if (button.has_value())
+                        strong_this->appCore.MouseButtonCancel(scaledPosition.X, scaledPosition.Y, button.value());
+                    else
+                        strong_this->appCore.InteractionUpdate(CelestiaInteractionPhase::Cancel, 0.0, 0.0);
+                }
             });
     }
 
@@ -2405,6 +2517,9 @@ namespace winrt::CelestiaWinUI::implementation
                 }
             }
         }
+
+        if (!glViewHasFocus)
+            CancelInteraction();
 
         renderer.EnqueueTask([weak_this{ get_weak() }, glViewHasFocus]()
             {

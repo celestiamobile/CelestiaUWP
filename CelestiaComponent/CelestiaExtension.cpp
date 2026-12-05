@@ -53,7 +53,7 @@ namespace winrt::CelestiaComponent::implementation
         static const std::unordered_map<winrt::hstring, Entry> entries = []
             {
                 std::unordered_map<winrt::hstring, Entry> result;
-                for (auto value = static_cast<int>(Entry::ShowStars); value <= static_cast<int>(Entry::SceneMSAA); ++value)
+                for (auto value = static_cast<int>(Entry::ShowStars); value <= static_cast<int>(Entry::EnableInteractionInertia); ++value)
                 {
                     auto entry = static_cast<Entry>(value);
                     auto entryName = GetNameByBooleanEntry(entry);
@@ -355,6 +355,8 @@ namespace winrt::CelestiaComponent::implementation
             return L"EnableRayBasedDragging";
         case CelestiaComponent::CelestiaSettingBooleanEntry::EnableFocusZooming:
             return L"EnableFocusZooming";
+        case CelestiaComponent::CelestiaSettingBooleanEntry::EnableInteractionInertia:
+            return L"EnableInteractionInertia";
         case CelestiaComponent::CelestiaSettingBooleanEntry::EnableAlignCameraToSurfaceOnLand:
             return L"EnableAlignCameraToSurfaceOnLand";
         case CelestiaComponent::CelestiaSettingBooleanEntry::SeparateRayleighMieScaleHeights:
@@ -807,6 +809,9 @@ namespace winrt::CelestiaComponent::implementation
         case CelestiaComponent::CelestiaSettingBooleanEntry::EnableFocusZooming:
             appCore.EnableFocusZooming(value);
             break;
+        case CelestiaComponent::CelestiaSettingBooleanEntry::EnableInteractionInertia:
+            appCore.EnableInteractionInertia(value);
+            break;
         case CelestiaComponent::CelestiaSettingBooleanEntry::EnableAlignCameraToSurfaceOnLand:
             appCore.EnableAlignCameraToSurfaceOnLand(value);
             break;
@@ -1162,6 +1167,8 @@ namespace winrt::CelestiaComponent::implementation
             return appCore.EnableRayBasedDragging();
         case CelestiaComponent::CelestiaSettingBooleanEntry::EnableFocusZooming:
             return appCore.EnableFocusZooming();
+        case CelestiaComponent::CelestiaSettingBooleanEntry::EnableInteractionInertia:
+            return appCore.EnableInteractionInertia();
         case CelestiaComponent::CelestiaSettingBooleanEntry::EnableAlignCameraToSurfaceOnLand:
             return appCore.EnableAlignCameraToSurfaceOnLand();
         case CelestiaComponent::CelestiaSettingBooleanEntry::SeparateRayleighMieScaleHeights:

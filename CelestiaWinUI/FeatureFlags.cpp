@@ -30,7 +30,7 @@ using namespace Windows::Web::Http;
 namespace winrt::CelestiaWinUI::implementation
 {
     // Add new flag keys here
-    static const vector<hstring> flagKeys = { L"dummy", L"systemFonts" };
+    static const vector<hstring> flagKeys = { L"dummy", L"systemFonts", L"interactionInertia" };
 
     FeatureFlags::FeatureFlags() {}
 
@@ -46,6 +46,7 @@ namespace winrt::CelestiaWinUI::implementation
 
     bool FeatureFlags::Dummy() { return Lookup(L"dummy"); }
     bool FeatureFlags::SystemFonts() { return Lookup(L"systemFonts"); }
+    bool FeatureFlags::InteractionInertia() { return Lookup(L"interactionInertia"); }
 
     static JsonObject LocalOverrides()
     {
@@ -94,6 +95,7 @@ namespace winrt::CelestiaWinUI::implementation
 
     CelestiaWinUI::FeatureFlags FeatureFlags::Get(Microsoft::Windows::Storage::ApplicationDataContainer const& settings)
     {
+        settings.Values().Insert(L"FeatureFlagOverrides", box_value(LocalOverrides().Stringify()));
         unordered_map<hstring, bool> evaluated;
         for (auto const& storageKey : { L"FeatureFlags", L"FeatureFlagOverrides" })
         {

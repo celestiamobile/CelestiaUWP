@@ -228,13 +228,13 @@ namespace winrt::CelestiaAppComponent::implementation
         EnterCriticalSection(&appCoreCritSection);
         cachedValue = value;
         LeaveCriticalSection(&appCoreCritSection);
-        renderer.EnqueueTask([weak_this{ get_weak() }, value]
+        renderer.EnqueueTask([weak_this{ get_weak() }, appCore{ appCore }, entry{ entry }, value]
             {
+                CelestiaExtension::SetCelestiaBooleanValue(appCore, entry, value);
                 auto strong_this = weak_this.get();
                 if (!strong_this)
                     return;
 
-                CelestiaExtension::SetCelestiaBooleanValue(strong_this->appCore, strong_this->entry, value);
                 EnterCriticalSection(&appCoreCritSection);
                 strong_this->cachedValue = std::nullopt;
                 LeaveCriticalSection(&appCoreCritSection);

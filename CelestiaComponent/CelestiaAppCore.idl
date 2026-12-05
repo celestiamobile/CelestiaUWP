@@ -34,6 +34,14 @@ namespace CelestiaComponent
         Imperial = 1,
     };
 
+    enum CelestiaInteractionPhase
+    {
+        Begin = 0,
+        Update = 1,
+        End = 2,
+        Cancel = 3
+    };
+
     enum CelestiaJoystickAxis
     {
         X = 0,
@@ -167,8 +175,10 @@ namespace CelestiaComponent
         Boolean CursorWarping;
         void MouseMove(Single x, Single y, CelestiaMouseButton button);
         void MouseButtonUp(Single x, Single y, CelestiaMouseButton button);
+        void MouseButtonCancel(Single x, Single y, CelestiaMouseButton button);
         void MouseButtonDown(Single x, Single y, CelestiaMouseButton button);
         void MouseWheel(Single motion, Int32 modifiers);
+        void InteractionUpdate(CelestiaInteractionPhase phase, Double timestamp, Double inputAge);
         void CharEnter(Int16 input);
         void CharEnter(Int16 input, Int32 modifiers);
         void KeyUp(Int32 key, Int32 modifiers);
@@ -354,6 +364,7 @@ namespace CelestiaComponent
         Boolean EnableReverseWheel;
         Boolean EnableRayBasedDragging;
         Boolean EnableFocusZooming;
+        Boolean EnableInteractionInertia;
         Boolean EnableAlignCameraToSurfaceOnLand;
 
         Int32 TimeZone;

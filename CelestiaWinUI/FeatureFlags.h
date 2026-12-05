@@ -21,6 +21,7 @@ namespace winrt::CelestiaWinUI::implementation
 
         bool Dummy();
         bool SystemFonts();
+        bool InteractionInertia();
 
         static Windows::Foundation::IAsyncAction UpdateAsync(bool isXbox, Microsoft::Windows::Storage::ApplicationDataContainer settings);
         static CelestiaWinUI::FeatureFlags Get(Microsoft::Windows::Storage::ApplicationDataContainer const& settings);

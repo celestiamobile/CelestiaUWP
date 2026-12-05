@@ -257,6 +257,11 @@ namespace winrt::CelestiaComponent::implementation
         core->mouseButtonUp(x, y, static_cast<int>(button));
     }
 
+    void CelestiaAppCore::MouseButtonCancel(float x, float y, CelestiaComponent::CelestiaMouseButton button)
+    {
+        core->mouseButtonCancel(x, y, static_cast<int>(button));
+    }
+
     void CelestiaAppCore::MouseButtonDown(float x, float y, CelestiaComponent::CelestiaMouseButton button)
     {
         core->mouseButtonDown(x, y, static_cast<int>(button));
@@ -265,6 +270,11 @@ namespace winrt::CelestiaComponent::implementation
     void CelestiaAppCore::MouseWheel(float motion, int32_t modifiers)
     {
         core->mouseWheel(motion, modifiers);
+    }
+
+    void CelestiaAppCore::InteractionUpdate(CelestiaComponent::CelestiaInteractionPhase phase, double timestamp, double inputAge)
+    {
+        core->interactionUpdate(static_cast<CelestiaCore::InteractionPhase>(phase), timestamp, inputAge);
     }
 
     void CelestiaAppCore::CharEnter(int16_t input)
@@ -762,6 +772,7 @@ void CelestiaAppCore::Enable##flag(bool value) \
     INTERACTIONMETHODS(ReverseWheel)
     INTERACTIONMETHODS(RayBasedDragging)
     INTERACTIONMETHODS(FocusZooming)
+    INTERACTIONMETHODS(InteractionInertia)
 
 #define OBSERVERMETHODS(flag) \
 bool CelestiaAppCore::Enable##flag() \
