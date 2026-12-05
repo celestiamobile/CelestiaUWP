@@ -516,6 +516,7 @@
     </ClCompile>
     <ClCompile Include="CelestiaAppCore.cpp" />
     <ClCompile Include="ScriptHttpRequest.cpp" />
+    <ClCompile Include="SystemFonts.cpp" />
     <ClCompile Include="$(GeneratedFilesDir)module.g.cpp" />
     <ClCompile Include="CelestiaAstroObject.cpp" />
     <ClCompile Include="CelestiaBody.cpp" />
@@ -1146,6 +1147,7 @@
       <Filter>Celestia\celscript\common</Filter>
     </ClInclude>
     <ClInclude Include="ScriptHttpRequest.h" />
+    <ClInclude Include="SystemFonts.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\legacy\cmdparser.h">
       <Filter>Celestia\celscript\legacy</Filter>
     </ClInclude>

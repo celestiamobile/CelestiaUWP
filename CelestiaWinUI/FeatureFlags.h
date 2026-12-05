@@ -20,8 +20,9 @@ namespace winrt::CelestiaWinUI::implementation
         FeatureFlags(std::unordered_map<hstring, bool> const& flags);
 
         bool Dummy();
+        bool SystemFonts();
 
-        static Windows::Foundation::IAsyncAction UpdateAsync(bool isXbox, Microsoft::Windows::Storage::ApplicationDataContainer const& settings);
+        static Windows::Foundation::IAsyncAction UpdateAsync(bool isXbox, Microsoft::Windows::Storage::ApplicationDataContainer settings);
         static CelestiaWinUI::FeatureFlags Get(Microsoft::Windows::Storage::ApplicationDataContainer const& settings);
 
     private:

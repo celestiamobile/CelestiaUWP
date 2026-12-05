@@ -15,6 +15,9 @@
 
 #include <random>
 #include <fmt/format.h>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 
 using namespace std;
 using namespace winrt;
@@ -27,7 +30,7 @@ using namespace Windows::Web::Http;
 namespace winrt::CelestiaWinUI::implementation
 {
     // Add new flag keys here
-    static const vector<hstring> flagKeys = { L"dummy" };
+    static const vector<hstring> flagKeys = { L"dummy", L"systemFonts" };
 
     FeatureFlags::FeatureFlags() {}
 
@@ -42,30 +45,85 @@ namespace winrt::CelestiaWinUI::implementation
     }
 
     bool FeatureFlags::Dummy() { return Lookup(L"dummy"); }
+    bool FeatureFlags::SystemFonts() { return Lookup(L"systemFonts"); }
+
+    static JsonObject LocalOverrides()
+    {
+        JsonObject overrides;
+        try
+        {
+            auto path = filesystem::path(AppDataHelper::LocalFolder().Path().c_str()) / L"feature-flags.json";
+            ifstream file(path, ios::binary);
+            if (!file)
+            {
+                error_code error;
+                if (filesystem::exists(path, error) || error)
+                    CelestiaComponent::CelestiaLogger::Log(L"Unable to open feature flag overrides " + hstring(path.c_str()));
+                return overrides;
+            }
+            string contents{ istreambuf_iterator<char>(file), istreambuf_iterator<char>() };
+            if (file.bad())
+            {
+                CelestiaComponent::CelestiaLogger::Log(L"Unable to read feature flag overrides " + hstring(path.c_str()));
+                return overrides;
+            }
+            if (contents.starts_with("\xEF\xBB\xBF"))
+                contents.erase(0, 3);
+            auto json = JsonObject::Parse(to_hstring(contents));
+            for (auto const& key : flagKeys)
+            {
+                auto value = json.TryLookup(key);
+                if (!value)
+                    continue;
+                if (value.ValueType() == JsonValueType::Boolean)
+                    overrides.SetNamedValue(key, value);
+                else
+                    CelestiaComponent::CelestiaLogger::Log(L"Ignoring non-Boolean feature flag override: " + key);
+            }
+        }
+        catch (hresult_error const& error)
+        {
+            CelestiaComponent::CelestiaLogger::Log(L"Unable to read feature flag overrides: " + error.message());
+        }
+        catch (filesystem::filesystem_error const& error)
+        {
+            CelestiaComponent::CelestiaLogger::Log(L"Unable to read feature flag overrides: " + to_hstring(error.what()));
+        }
+        return overrides;
+    }
 
     CelestiaWinUI::FeatureFlags FeatureFlags::Get(Microsoft::Windows::Storage::ApplicationDataContainer const& settings)
     {
         unordered_map<hstring, bool> evaluated;
-        auto stored = settings.Values().TryLookup(L"FeatureFlags");
-        if (stored)
+        for (auto const& storageKey : { L"FeatureFlags", L"FeatureFlagOverrides" })
         {
-            try
+            auto stored = settings.Values().TryLookup(storageKey);
+            if (stored)
             {
-                auto json = JsonObject::Parse(unbox_value<hstring>(stored));
-                for (auto const& key : flagKeys)
+                try
                 {
-                    auto jsonValue = json.TryLookup(key);
-                    if (jsonValue && jsonValue.ValueType() == JsonValueType::Boolean)
-                        evaluated[key] = jsonValue.GetBoolean();
+                    auto json = JsonObject::Parse(unbox_value<hstring>(stored));
+                    for (auto const& key : flagKeys)
+                    {
+                        auto jsonValue = json.TryLookup(key);
+                        if (jsonValue && jsonValue.ValueType() == JsonValueType::Boolean)
+                            evaluated[key] = jsonValue.GetBoolean();
+                    }
                 }
+                catch (hresult_error const&) {}
             }
-            catch (hresult_error const&) {}
         }
         return make<FeatureFlags>(evaluated);
     }
 
-    IAsyncAction FeatureFlags::UpdateAsync(bool isXbox, Microsoft::Windows::Storage::ApplicationDataContainer const& settings)
+    IAsyncAction FeatureFlags::UpdateAsync(bool isXbox, Microsoft::Windows::Storage::ApplicationDataContainer settings)
     {
+        apartment_context caller;
+        co_await resume_background();
+        auto overrides = LocalOverrides().Stringify();
+        co_await caller;
+        settings.Values().Insert(L"FeatureFlagOverrides", box_value(overrides));
+
         auto version = SystemInformation::Instance().ApplicationVersion();
         auto versionText = to_hstring(fmt::format("{0}.{1}.{2}", version.Major, version.Minor, version.Build));
 

@@ -24,6 +24,7 @@
 #include <icu.h>
 #include "CelestiaAppCore.h"
 #include "ScriptHttpRequest.h"
+#include "SystemFonts.h"
 #include "CelestiaSelection.h"
 #if __has_include("CelestiaAppCore.g.cpp")
 #include "CelestiaAppCore.g.cpp"
@@ -148,8 +149,9 @@ namespace winrt::CelestiaComponent::implementation
         return core->initSimulation(config, extraPaths, hookPaths, &watcher);
     }
 
-    bool CelestiaAppCore::StartRenderer(bool srgbRendering, int32_t shadowMapSize, int32_t samples)
+    bool CelestiaAppCore::StartRenderer(bool srgbRendering, int32_t shadowMapSize, int32_t samples, bool systemFonts)
     {
+        core->setFontProvider(systemFonts ? CreateSystemFontProvider() : nullptr);
         bool success = core->initRenderer(celestia::engine::TextureResolution::medres, srgbRendering,
                                          samples > 1 ? static_cast<unsigned int>(samples) : 1u);
 
