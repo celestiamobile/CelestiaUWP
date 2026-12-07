@@ -722,7 +722,7 @@ namespace winrt::CelestiaWinUI::implementation
             });
         navigationItem.Items().Append(MenuFlyoutSeparator());
 
-        AppendPerformActionItem(navigationItem, LocalizationHelper::Localize(L"Select Sol", L""), CelestiaAction::Home, appCore, renderer, VirtualKey::H);
+        AppendPerformActionItem(navigationItem, LocalizationHelper::Localize(L"Select Home", L"Select the configured home object"), CelestiaAction::Home, appCore, renderer, VirtualKey::H);
         AppendItem(navigationItem, LocalizationHelper::Localize(L"Search\u2026", L"Menu item to start searching"), [weak_this{ get_weak() }](IInspectable const&, RoutedEventArgs const&)
             {
                 auto strong_this{ weak_this.get() };
