@@ -1525,11 +1525,10 @@ namespace winrt::CelestiaWinUI::implementation
 
     IAsyncAction MainWindow::SaveScreenshot(hstring const path)
     {
+        apartment_context ui_thread;
+        bool failed = false;
         try
         {
-            auto originalFile{ co_await StorageFile::GetFileFromPathAsync(path) };
-            if (originalFile == nullptr) co_return;
-
             auto hWnd = WindowHandle();
             if (hWnd == 0) co_return;
 
@@ -1545,11 +1544,17 @@ namespace winrt::CelestiaWinUI::implementation
             auto fileResult{ co_await savePicker.PickSaveFileAsync() };
             if (fileResult == nullptr) co_return;
 
-            auto file = co_await StorageFile::GetFileFromPathAsync(fileResult.Path());
-            co_await originalFile.CopyAndReplaceAsync(file);
+            auto destinationPath = fileResult.Path();
+            co_await resume_background();
+            check_bool(CopyFileW(path.c_str(), destinationPath.c_str(), FALSE));
         }
         catch (hresult_error const&)
         {
+            failed = true;
+        }
+        if (failed)
+        {
+            co_await ui_thread;
             ContentDialogHelper::ShowAlert(Content(), LocalizationHelper::Localize(L"Failed in capturing screenshot.", L""));
         }
     }
