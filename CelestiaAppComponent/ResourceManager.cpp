@@ -13,6 +13,7 @@
 #include "ResourceManager.g.cpp"
 #endif
 
+#include <algorithm>
 #include <atomic>
 #include <filesystem>
 #include <fstream>
@@ -568,9 +569,10 @@ namespace winrt::CelestiaAppComponent::implementation
     {
         if (item.Type() != L"script")
             return L"";
-        auto scriptFileName = item.MainScriptName();
+        std::wstring scriptFileName(item.MainScriptName());
         if (scriptFileName.empty())
             return L"";
+        std::replace(scriptFileName.begin(), scriptFileName.end(), L'/', L'\\');
         return PathHelper::Combine(ItemPath(item), scriptFileName);
     }
 
@@ -709,12 +711,13 @@ namespace winrt::CelestiaAppComponent::implementation
         std::vector<hstring> paths;
         for (const auto& item : hooks)
         {
-            auto mainScriptName = item.MainScriptName();
+            std::wstring mainScriptName(item.MainScriptName());
             if (mainScriptName.empty())
             {
                 CelestiaComponent::CelestiaLogger::Log(L"Unable to load hook add-on " + item.ID() + L": mainScriptName is missing");
                 continue;
             }
+            std::replace(mainScriptName.begin(), mainScriptName.end(), L'/', L'\\');
             paths.emplace_back(PathHelper::Combine(ItemPath(item), mainScriptName));
         }
         co_return single_threaded_vector<hstring>(std::move(paths));
