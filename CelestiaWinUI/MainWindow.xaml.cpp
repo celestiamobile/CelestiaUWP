@@ -2296,6 +2296,11 @@ namespace winrt::CelestiaWinUI::implementation
                     !properties.IsXButton1Pressed() && !properties.IsXButton2Pressed() ?
                     CelestiaInteractionPhase::Begin : CelestiaInteractionPhase::Cancel;
 
+                bool hideCursor = appSettings.HideCursorDuringDragging();
+                bool infiniteDrag = appSettings.InfiniteDragging();
+                bool inLuaRegion = (hideCursor || infiniteDrag) &&
+                    appCore.HasLuaTouchRegionAt(static_cast<float>(scaledPosition.X), static_cast<float>(scaledPosition.Y));
+
                 renderer.EnqueueTask([weak_this{ get_weak() }, scaledPosition, newButtonPressed, timestamp, phase]()
                     {
                         auto strong_this{ weak_this.get() };
@@ -2307,7 +2312,7 @@ namespace winrt::CelestiaWinUI::implementation
 
                 lastMousePosition = position;
 
-                if (appSettings.InfiniteDragging())
+                if (infiniteDrag && !inLuaRegion)
                 {
                     POINT globalPosition;
                     if (GetCursorPos(&globalPosition))
@@ -2315,8 +2320,12 @@ namespace winrt::CelestiaWinUI::implementation
                     else
                         lastMouseGlobalPosition = std::nullopt;
                 }
+                else
+                {
+                    lastMouseGlobalPosition = std::nullopt;
+                }
 
-                if (appSettings.HideCursorDuringDragging() && !isMouseHidden)
+                if (hideCursor && !inLuaRegion && !isMouseHidden)
                 {
                     GLView().as<IUIElementProtected>().ProtectedCursor(Microsoft::UI::Input::InputSystemCursor::Create(Microsoft::UI::Input::InputSystemCursorShape::Arrow));
                     GLView().as<IUIElementProtected>().ProtectedCursor().Close();

@@ -105,6 +105,12 @@ namespace winrt::CelestiaComponent::implementation
     CelestiaAppCore::CelestiaAppCore() : CelestiaAppCoreT<CelestiaAppCore>(), sim(nullptr)
     {
         core = new CelestiaCore;
+        auto touchRegionCache = luaTouchRegionCache;
+        core->setLuaTouchRegionsChangedHandler([touchRegionCache](std::vector<std::array<float, 4>> regions)
+            {
+                std::lock_guard lock(touchRegionCache->mutex);
+                touchRegionCache->regions = std::move(regions);
+            });
         core->setHttpRequestHandler(CreateScriptHttpRequestHandler());
         core->setContextMenuHandler(new AppCoreContextMenuHandler(get_weak()));
         core->setAlerter(new AppCoreAlerter(get_weak()));
@@ -245,6 +251,17 @@ namespace winrt::CelestiaComponent::implementation
     void CelestiaAppCore::CursorWarping(bool enabled)
     {
         cursorWarping = enabled;
+    }
+
+    bool CelestiaAppCore::HasLuaTouchRegionAt(float x, float y)
+    {
+        std::lock_guard lock(luaTouchRegionCache->mutex);
+        for (const auto& r : luaTouchRegionCache->regions)
+        {
+            if (x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3])
+                return true;
+        }
+        return false;
     }
 
     void CelestiaAppCore::MouseMove(float x, float y, CelestiaComponent::CelestiaMouseButton button)

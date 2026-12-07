@@ -17,7 +17,11 @@
 #include "FatalErrorArgs.g.h"
 #include "SystemAccessRequestArgs.g.h"
 #include "CelestiaAppCore.g.h"
+#include <array>
 #include <celestia/celestiacore.h>
+#include <memory>
+#include <mutex>
+#include <vector>
 #include <winrt/Windows.Globalization.DateTimeFormatting.h>
 
 namespace winrt::CelestiaComponent::implementation
@@ -80,6 +84,7 @@ namespace winrt::CelestiaComponent::implementation
         void SetSafeAreaInsets(int32_t left, int32_t top, int32_t right, int32_t bottom);
         bool CursorWarping();
         void CursorWarping(bool enabled);
+        bool HasLuaTouchRegionAt(float x, float y);
         void MouseMove(float x, float y, CelestiaComponent::CelestiaMouseButton button);
         void MouseButtonUp(float x, float y, CelestiaComponent::CelestiaMouseButton button);
         void MouseButtonCancel(float x, float y, CelestiaComponent::CelestiaMouseButton button);
@@ -462,8 +467,15 @@ namespace winrt::CelestiaComponent::implementation
         event<Windows::Foundation::EventHandler<CelestiaComponent::SystemAccessRequestArgs>> systemAccessRequestEvent;
 
     private:
+        struct LuaTouchRegionCache
+        {
+            std::mutex mutex;
+            std::vector<std::array<float, 4>> regions;
+        };
+
         CelestiaCore* core;
         bool cursorWarping{ false };
+        std::shared_ptr<LuaTouchRegionCache> luaTouchRegionCache{ std::make_shared<LuaTouchRegionCache>() };
         CelestiaComponent::CelestiaSimulation sim;
     };
 }

@@ -173,6 +173,7 @@ namespace CelestiaComponent
         Single TextScaleFactor;
         void SetSafeAreaInsets(Int32 left, Int32 top, Int32 right, Int32 bottom);
         Boolean CursorWarping;
+        Boolean HasLuaTouchRegionAt(Single x, Single y);
         void MouseMove(Single x, Single y, CelestiaMouseButton button);
         void MouseButtonUp(Single x, Single y, CelestiaMouseButton button);
         void MouseButtonCancel(Single x, Single y, CelestiaMouseButton button);
