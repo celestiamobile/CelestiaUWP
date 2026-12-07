@@ -441,9 +441,9 @@ namespace winrt::CelestiaComponent::implementation
     {
         auto destinations = core->getDestinations();
         std::vector<CelestiaComponent::CelestiaDestination> vector;
-        for (unsigned int i = 0; i < destinations->size(); ++i)
+        for (const auto& destination : destinations)
         {
-            vector.emplace_back(make<implementation::CelestiaDestination>(destinations->at(i)));
+            vector.emplace_back(make<implementation::CelestiaDestination>(&destination));
         }
         return com_array(vector);
     }
