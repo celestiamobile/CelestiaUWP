@@ -106,7 +106,7 @@ namespace winrt::CelestiaComponent::implementation
     {
         core = new CelestiaCore;
         auto touchRegionCache = luaTouchRegionCache;
-        core->setLuaTouchRegionsChangedHandler([touchRegionCache](std::vector<std::array<float, 4>> regions)
+        core->setLuaTouchRegionsChangedHandler([touchRegionCache](std::vector<CelestiaCore::LuaTouchRegion> regions)
             {
                 std::lock_guard lock(touchRegionCache->mutex);
                 touchRegionCache->regions = std::move(regions);
@@ -258,7 +258,7 @@ namespace winrt::CelestiaComponent::implementation
         std::lock_guard lock(luaTouchRegionCache->mutex);
         for (const auto& r : luaTouchRegionCache->regions)
         {
-            if (x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3])
+            if (r.contains(x, y))
                 return true;
         }
         return false;
