@@ -432,6 +432,7 @@
     <ClInclude Include="..\..\Celestia\src\celestia\helper.h" />
     <ClInclude Include="..\..\Celestia\src\celestia\hud.h" />
     <ClInclude Include="..\..\Celestia\src\celestia\interactioninertia.h" />
+    <ClInclude Include="..\..\Celestia\src\celestia\luatouchregion.h" />
     <ClInclude Include="..\..\Celestia\src\celestia\loaddso.h" />
     <ClInclude Include="..\..\Celestia\src\celestia\loadsso.h" />
     <ClInclude Include="..\..\Celestia\src\celestia\loadstars.h" />

@@ -1235,6 +1235,9 @@
     <ClInclude Include="..\..\Celestia\src\celestia\interactioninertia.h">
       <Filter>Celestia\celestia</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celestia\luatouchregion.h">
+      <Filter>Celestia\celestia</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celestia\loaddso.h">
       <Filter>Celestia\celestia</Filter>
     </ClInclude>
