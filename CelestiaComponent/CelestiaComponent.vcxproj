@@ -163,6 +163,9 @@
     <IncludePath>$(ProjectDir);$(ProjectDir)..\..\Celestia\src;$(ProjectDir)$(GeneratedFilesDir);$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup>
+    <ClCompile>
+      <ExceptionHandling>SyncCThrow</ExceptionHandling>
+    </ClCompile>
     <Link>
       <AdditionalDependencies>user32.lib;winhttp.lib;shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
