@@ -9,6 +9,7 @@
 
 #include "pch.h"
 #include "ResourceManager.h"
+#include "FileSystemPath.h"
 #if __has_include("ResourceManager.g.cpp")
 #include "ResourceManager.g.cpp"
 #endif
@@ -201,7 +202,7 @@ namespace winrt::CelestiaAppComponent::implementation
 
     void CommitResourceInstallation(std::filesystem::path const& staging, std::filesystem::path const& destination)
     {
-        auto backup = destination.parent_path() / (L"." + destination.filename().wstring() + L"." + to_hstring(GuidHelper::CreateNewGuid()).c_str() + L".backup");
+        auto backup = destination.parent_path() / (L"." + std::wstring(to_hstring(GuidHelper::CreateNewGuid())) + L".backup");
         bool replacing = std::filesystem::exists(destination);
         if (replacing)
             std::filesystem::rename(destination, backup);
@@ -229,8 +230,13 @@ namespace winrt::CelestiaAppComponent::implementation
     {
         winrt::apartment_context ui_thread;
         co_await resume_background();
-        auto archive = zip_open(to_string(source).c_str(), 0, nullptr);
-        std::string destinationFolder = to_string(destinationPath);
+        auto sourcePath = FileSystemPath(source.c_str());
+        auto destinationFolder = FileSystemPath(destinationPath.c_str());
+        auto archiveSource = zip_source_win32w_create(sourcePath.c_str(), 0, -1, nullptr);
+        std::unique_ptr<zip_t, decltype(&zip_discard)> archive{
+            archiveSource ? zip_open_from_source(archiveSource, ZIP_RDONLY, nullptr) : nullptr, zip_discard };
+        if (!archive && archiveSource)
+            zip_source_free(archiveSource);
 
         if (!archive)
         {
@@ -239,12 +245,12 @@ namespace winrt::CelestiaAppComponent::implementation
         }
 
         CelestiaAppComponent::ResourceManagerDownloadFailureArgs failureArgs = nullptr;
-        zip_file_t *currentEntry = nullptr;
+        std::unique_ptr<zip_file_t, decltype(&zip_fclose)> currentEntry{ nullptr, zip_fclose };
         bool hasZipError = false;
         bool hasSystemError = false;
         bool isCancelled = false;
 
-        for (zip_int64_t i = 0; i < zip_get_num_entries(archive, 0); i += 1)
+        for (zip_int64_t i = 0; i < zip_get_num_entries(archive.get(), 0); i += 1)
         {
             // Check cancellation
             if (cancellation())
@@ -254,18 +260,18 @@ namespace winrt::CelestiaAppComponent::implementation
             }
 
             struct zip_stat st;
-            if (zip_stat_index(archive, i, 0, &st) != 0)
+            if (zip_stat_index(archive.get(), i, 0, &st) != 0)
             {
                 hasZipError = true;
                 failureArgs = make<ResourceManagerDownloadFailureArgs>(item, CelestiaAppComponent::ResourceErrorType::Zip);
                 break;
             }
 
-            std::filesystem::path name{ st.name };
-            std::vector<std::string> components;
+            auto name = ArchiveEntryPath(st.name);
+            std::vector<std::filesystem::path> components;
 
             for (auto const& component : name)
-                components.emplace_back(component.string());
+                components.emplace_back(component);
 
             bool isRegularFile = name.has_filename();
             std::filesystem::path currentDirectory = destinationFolder;
@@ -284,8 +290,9 @@ namespace winrt::CelestiaAppComponent::implementation
                     bool exists = std::filesystem::exists(currentDirectory, ec);
                     if (ec)
                     {
+                        CelestiaComponent::CelestiaLogger::Log(hstring{ L"Unable to inspect add-on directory " + currentDirectory.wstring() + L": " } + to_hstring(ec.message()));
                         hasSystemError = true;
-                        failureArgs = make<ResourceManagerDownloadFailureArgs>(item, CelestiaAppComponent::ResourceErrorType::CreateDirectory, to_hstring(currentDirectory.string()));
+                        failureArgs = make<ResourceManagerDownloadFailureArgs>(item, CelestiaAppComponent::ResourceErrorType::CreateDirectory, hstring(currentDirectory.c_str()));
                         break;
                     }
 
@@ -294,8 +301,9 @@ namespace winrt::CelestiaAppComponent::implementation
                         bool success = std::filesystem::create_directory(currentDirectory, ec);
                         if (!success || ec)
                         {
+                            CelestiaComponent::CelestiaLogger::Log(hstring{ L"Unable to create add-on directory " + currentDirectory.wstring() + L": " } + to_hstring(ec.message()));
                             hasSystemError = true;
-                            failureArgs = make<ResourceManagerDownloadFailureArgs>(item, CelestiaAppComponent::ResourceErrorType::CreateDirectory, to_hstring(currentDirectory.string()));
+                            failureArgs = make<ResourceManagerDownloadFailureArgs>(item, CelestiaAppComponent::ResourceErrorType::CreateDirectory, hstring(currentDirectory.c_str()));
                             break;
                         }
                     }
@@ -308,7 +316,7 @@ namespace winrt::CelestiaAppComponent::implementation
             if (!isRegularFile)
                 continue;
 
-            currentEntry = zip_fopen_index(archive, i, 0);
+            currentEntry.reset(zip_fopen_index(archive.get(), i, 0));
             if (!currentEntry)
             {
                 hasZipError = true;
@@ -321,7 +329,7 @@ namespace winrt::CelestiaAppComponent::implementation
             if (!file.good())
             {
                 hasSystemError = true;
-                failureArgs = make<ResourceManagerDownloadFailureArgs>(item, CelestiaAppComponent::ResourceErrorType::OpenFile, to_hstring(filePath.string()));
+                failureArgs = make<ResourceManagerDownloadFailureArgs>(item, CelestiaAppComponent::ResourceErrorType::OpenFile, hstring(filePath.c_str()));
                 break;
             }
 
@@ -337,7 +345,7 @@ namespace winrt::CelestiaAppComponent::implementation
                     break;
                 }
 
-                auto bytesRead = zip_fread(currentEntry, buffer, bufferSize);
+                auto bytesRead = zip_fread(currentEntry.get(), buffer, bufferSize);
                 if (bytesRead < 0)
                 {
                     hasZipError = true;
@@ -348,24 +356,22 @@ namespace winrt::CelestiaAppComponent::implementation
                 if (!file.write(buffer, bytesRead).good())
                 {
                     hasSystemError = true;
-                    failureArgs = make<ResourceManagerDownloadFailureArgs>(item, CelestiaAppComponent::ResourceErrorType::WriteFile, to_hstring(filePath.string()));
+                    failureArgs = make<ResourceManagerDownloadFailureArgs>(item, CelestiaAppComponent::ResourceErrorType::WriteFile, hstring(filePath.c_str()));
                     break;
                 }
 
                 bytesWritten += bytesRead;
             }
 
-            zip_fclose(currentEntry);
-            currentEntry = nullptr;
+            currentEntry.reset();
 
             if (hasSystemError || hasZipError || isCancelled)
                 break;
         }
 
         // Clean up
-        if (currentEntry != nullptr)
-            zip_fclose(currentEntry);
-        zip_close(archive);
+        currentEntry.reset();
+        archive.reset();
 
         co_await ui_thread;
 
@@ -411,7 +417,7 @@ namespace winrt::CelestiaAppComponent::implementation
             HttpClient client;
             auto tempFolder{ AppDataHelper::TemporaryFolder() };
             tempFile = co_await tempFolder.CreateFileAsync(to_hstring(GuidHelper::CreateNewGuid()) + L".zip");
-            archivePath = tempFile.Path().c_str();
+            archivePath = FileSystemPath(tempFile.Path().c_str());
             if (cancellation())
                 throw hresult_canceled();
 
@@ -465,8 +471,8 @@ namespace winrt::CelestiaAppComponent::implementation
             }
             if (parentFolder == nullptr)
                 throw hresult_invalid_argument(L"Hook add-on directory is unavailable");
-            auto stagingFolder = co_await parentFolder.CreateFolderAsync(L"." + item.ID() + L"." + to_hstring(GuidHelper::CreateNewGuid()) + L".staging");
-            stagingPath = stagingFolder.Path().c_str();
+            auto stagingFolder = co_await parentFolder.CreateFolderAsync(L"." + to_hstring(GuidHelper::CreateNewGuid()) + L".staging");
+            stagingPath = FileSystemPath(stagingFolder.Path().c_str());
             if (cancellation())
                 throw hresult_canceled();
 
@@ -478,7 +484,7 @@ namespace winrt::CelestiaAppComponent::implementation
             {
                 errorType = CelestiaAppComponent::ResourceErrorType::WriteFile;
                 co_await WriteDescriptionFile(stagingFolder, item);
-                auto destinationPath = std::filesystem::path(ItemPath(item).c_str());
+                auto destinationPath = FileSystemPath(ItemPath(item).c_str());
                 if (item.Type() == L"hook" && ReadInstalledHook(ItemPath(item)) == nullptr)
                     SetHookEnabled(item.ID(), false);
                 co_await resume_background();
@@ -519,7 +525,7 @@ namespace winrt::CelestiaAppComponent::implementation
 
     CelestiaAppComponent::ResourceItem ReadInstalledHook(hstring const& path)
     {
-        auto directory = std::filesystem::path(path.c_str());
+        auto directory = FileSystemPath(path.c_str());
         auto descriptionPath = directory / L"description.json";
         std::ifstream file(descriptionPath, std::ios::binary);
         if (!file)
@@ -582,7 +588,8 @@ namespace winrt::CelestiaAppComponent::implementation
 
     bool DirectoryExists(hstring const& path)
     {
-        auto attribs = GetFileAttributesW(path.c_str());
+        auto directory = FileSystemPath(path.c_str());
+        auto attribs = GetFileAttributesW(directory.c_str());
         return attribs != INVALID_FILE_ATTRIBUTES && ((attribs & FILE_ATTRIBUTE_DIRECTORY) != 0);
     }
 

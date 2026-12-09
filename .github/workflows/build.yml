@@ -62,6 +62,20 @@ jobs:
           fi
           echo "should_build=$SHOULD_BUILD" >> "$GITHUB_OUTPUT"
 
+  test-resource-paths:
+    needs: check-build
+    if: needs.check-build.outputs.should_build == 'true'
+    name: Test long add-on paths
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure tests
+        run: cmake -S tests -B build/resource-tests -A x64
+      - name: Build path tests
+        run: cmake --build build/resource-tests --config Release --target resource_paths
+      - name: Run path tests
+        run: ctest --test-dir build/resource-tests -C Release -R "^resource_paths$" --output-on-failure
+
   build-msixupload:
     needs: check-build
     if: needs.check-build.outputs.should_build == 'true'
