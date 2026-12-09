@@ -69,7 +69,7 @@ struct Session
 
     void open()
     {
-        handle.reset(WinHttpOpen(L"Celestia", WINHTTP_ACCESS_TYPE_NO_PROXY, nullptr, nullptr, WINHTTP_FLAG_ASYNC));
+        handle.reset(WinHttpOpen(L"Celestia", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, nullptr, nullptr, WINHTTP_FLAG_ASYNC));
         require(handle != nullptr, "Could not open HTTP session");
         auto notification = idle.get();
         require(WinHttpSetOption(handle.get(), WINHTTP_OPTION_UNLOAD_NOTIFY_EVENT, &notification, sizeof(notification)),
@@ -579,8 +579,13 @@ struct Work
                 }
             }
 
-            if (!options.saveTo.empty() && status >= 200 && status < 300)
+            if (!options.saveTo.empty())
             {
+                if (status < 200 || status >= 300)
+                {
+                    remaining();
+                    return response;
+                }
                 remaining();
                 response.download = HttpDownload::create(options.saveTo);
                 require(response.download != nullptr, "Could not create HTTP download");
