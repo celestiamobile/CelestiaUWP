@@ -56,6 +56,8 @@ namespace CelestiaAppComponent
         ResourceManager(Windows.Storage.StorageFolder addonFolder, Windows.Storage.StorageFolder scriptFolder);
         ResourceManager(Windows.Storage.StorageFolder addonFolder, Windows.Storage.StorageFolder scriptFolder, Windows.Storage.StorageFolder hookFolder);
         Windows.Foundation.IAsyncOperation<Windows.Foundation.Collections.IVector<String> > InstalledLuaHooks();
+        Boolean IsHookEnabled(String identifier);
+        void SetHookEnabled(String identifier, Boolean enabled);
 
         String ItemPath(ResourceItem item);
         String ScriptPath(ResourceItem item);

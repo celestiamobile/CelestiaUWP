@@ -51,6 +51,8 @@ namespace winrt::CelestiaAppComponent::implementation
         ResourceManager(Windows::Storage::StorageFolder const& addonFolder, Windows::Storage::StorageFolder const& scriptFolder);
         ResourceManager(Windows::Storage::StorageFolder const& addonFolder, Windows::Storage::StorageFolder const& scriptFolder, Windows::Storage::StorageFolder const& hookFolder);
         Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVector<hstring>> InstalledLuaHooks();
+        bool IsHookEnabled(hstring const& identifier);
+        void SetHookEnabled(hstring const& identifier, bool enabled);
 
         hstring ItemPath(CelestiaAppComponent::ResourceItem const& item);
         hstring ScriptPath(CelestiaAppComponent::ResourceItem const& item);

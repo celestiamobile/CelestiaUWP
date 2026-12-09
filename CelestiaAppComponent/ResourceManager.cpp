@@ -33,6 +33,8 @@ using namespace Windows::Web::Http;
 
 namespace winrt::CelestiaAppComponent::implementation
 {
+    CelestiaAppComponent::ResourceItem ReadInstalledHook(hstring const& path);
+
     class ResourceDownloadCancellation
     {
         struct State
@@ -477,6 +479,8 @@ namespace winrt::CelestiaAppComponent::implementation
                 errorType = CelestiaAppComponent::ResourceErrorType::WriteFile;
                 co_await WriteDescriptionFile(stagingFolder, item);
                 auto destinationPath = std::filesystem::path(ItemPath(item).c_str());
+                if (item.Type() == L"hook" && ReadInstalledHook(ItemPath(item)) == nullptr)
+                    SetHookEnabled(item.ID(), false);
                 co_await resume_background();
                 if (cancellation())
                     throw hresult_canceled();
@@ -711,6 +715,8 @@ namespace winrt::CelestiaAppComponent::implementation
         std::vector<hstring> paths;
         for (const auto& item : hooks)
         {
+            if (!IsHookEnabled(item.ID()))
+                continue;
             std::wstring mainScriptName(item.MainScriptName());
             if (mainScriptName.empty())
             {
@@ -721,6 +727,25 @@ namespace winrt::CelestiaAppComponent::implementation
             paths.emplace_back(PathHelper::Combine(ItemPath(item), mainScriptName));
         }
         co_return single_threaded_vector<hstring>(std::move(paths));
+    }
+
+    bool ResourceManager::IsHookEnabled(hstring const& identifier)
+    {
+        auto hooks = AppDataHelper::LocalSettings().Containers().TryLookup(L"installedHooks");
+        if (hooks == nullptr)
+            return true;
+        auto configuration = hooks.Containers().TryLookup(identifier);
+        if (configuration == nullptr)
+            return true;
+        auto value = configuration.Values().TryLookup(L"enabled");
+        return value == nullptr || unbox_value<bool>(value);
+    }
+
+    void ResourceManager::SetHookEnabled(hstring const& identifier, bool enabled)
+    {
+        auto hooks = AppDataHelper::LocalSettings().CreateContainer(L"installedHooks", Microsoft::Windows::Storage::ApplicationDataCreateDisposition::Always);
+        auto configuration = hooks.CreateContainer(identifier, Microsoft::Windows::Storage::ApplicationDataCreateDisposition::Always);
+        configuration.Values().Insert(L"enabled", box_value(enabled));
     }
 
     IAsyncOperation<CelestiaAppComponent::ResourceItem> ResourceManager::InstalledItem(CelestiaAppComponent::ResourceItem const item)

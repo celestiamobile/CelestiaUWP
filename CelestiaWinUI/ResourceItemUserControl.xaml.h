@@ -21,6 +21,7 @@ namespace winrt::CelestiaWinUI::implementation
         fire_and_forget ActionButton_Click(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void UpdateButton_Click(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void GoButton_Click(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        fire_and_forget HookSwitch_Toggled(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
 
         void ResourceManager_DownloadProgressUpdate(Windows::Foundation::IInspectable const&, CelestiaAppComponent::ResourceManagerDownloadProgressArgs const&);
         void ResourceManager_DownloadSuccess(Windows::Foundation::IInspectable const&, CelestiaAppComponent::ResourceManagerDownloadSuccessArgs const&);
@@ -37,6 +38,7 @@ namespace winrt::CelestiaWinUI::implementation
         CelestiaWinUI::WebWindowProvider windowProvider;
         CelestiaWinUI::SafeWebUserControl webPage{ nullptr };
         hstring installedAddonChecksum;
+        bool updatingHookSwitch{ false };
 
         Microsoft::UI::Xaml::Style accentButtonStyle{ nullptr };
         Microsoft::UI::Xaml::Style defaultButtonStyle{ nullptr };

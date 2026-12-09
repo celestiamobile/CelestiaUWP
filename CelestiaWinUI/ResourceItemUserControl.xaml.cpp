@@ -8,6 +8,7 @@
 // of the License, or (at your option) any later version.
 
 #include "pch.h"
+#include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include "ResourceItemUserControl.xaml.h"
 #if __has_include("ResourceItemUserControl.g.cpp")
 #include "ResourceItemUserControl.g.cpp"
@@ -34,6 +35,10 @@ namespace winrt::CelestiaWinUI::implementation
         ResourceItemUserControlT::InitializeComponent();
 
         UpdateButton().Content(box_value(LocalizationHelper::Localize(L"Update", L"")));
+        auto hookEnabledLabel = LocalizationHelper::Localize(L"Enabled", L"Whether a hook add-on is enabled");
+        HookSwitch().OnContent(box_value(hookEnabledLabel));
+        HookSwitch().OffContent(box_value(hookEnabledLabel));
+        Automation::AutomationProperties::SetName(HookSwitch(), hookEnabledLabel);
 
         UpdateState();
         ReloadItemOnDisk();
@@ -94,6 +99,28 @@ namespace winrt::CelestiaWinUI::implementation
     {
         RequestDownload();
         UpdateState();
+    }
+
+    fire_and_forget ResourceItemUserControl::HookSwitch_Toggled(IInspectable const&, RoutedEventArgs const&)
+    {
+        if (updatingHookSwitch || item.Type() != L"hook")
+            co_return;
+        auto lifetime = get_strong();
+        bool failed = false;
+        try
+        {
+            resourceManager.SetHookEnabled(item.ID(), HookSwitch().IsOn());
+        }
+        catch (hresult_error const& error)
+        {
+            CelestiaLogger::Log(error.message());
+            failed = true;
+        }
+        if (failed)
+        {
+            UpdateState();
+            co_await ContentDialogHelper::ShowAlert(*this, LocalizationHelper::Localize(L"Unable to update add-on settings.", L""));
+        }
     }
 
     fire_and_forget ResourceItemUserControl::RequestDownload()
@@ -232,6 +259,10 @@ namespace winrt::CelestiaWinUI::implementation
             break;
         }
 
+        updatingHookSwitch = true;
+        HookSwitch().IsOn(resourceManager.IsHookEnabled(item.ID()));
+        updatingHookSwitch = false;
+        HookSwitch().Visibility(state == ResourceItemState::Installed && item.Type() == L"hook" ? Visibility::Visible : Visibility::Collapsed);
         if (state != ResourceItemState::Installed || item.Type() == L"hook")
         {
             GoButton().Visibility(Visibility::Collapsed);
