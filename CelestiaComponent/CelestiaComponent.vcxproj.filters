@@ -427,6 +427,9 @@
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_misc.cpp">
       <Filter>Celestia\celscript\lua</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_model.cpp">
+      <Filter>Celestia\celscript\lua</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_object.cpp">
       <Filter>Celestia\celscript\lua</Filter>
     </ClCompile>
@@ -1179,6 +1182,9 @@
       <Filter>Celestia\celscript\lua</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_misc.h">
+      <Filter>Celestia\celscript\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_model.h">
       <Filter>Celestia\celscript\lua</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_object.h">

@@ -512,6 +512,7 @@
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_video.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_internal.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_misc.h" />
+    <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_model.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_object.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_observer.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_phase.h" />
@@ -733,6 +734,7 @@
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_hud.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_video.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_misc.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_model.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_object.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_observer.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_phase.cpp" />
