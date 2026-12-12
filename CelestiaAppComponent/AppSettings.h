@@ -81,6 +81,12 @@ namespace winrt::CelestiaAppComponent::implementation
         CelestiaComponent::CelestiaGamepadAction GamepadRemapRB();
         void GamepadRemapRB(CelestiaComponent::CelestiaGamepadAction);
 
+        CelestiaComponent::CelestiaGamepadAction GamepadRemapL3();
+        void GamepadRemapL3(CelestiaComponent::CelestiaGamepadAction);
+
+        CelestiaComponent::CelestiaGamepadAction GamepadRemapR3();
+        void GamepadRemapR3(CelestiaComponent::CelestiaGamepadAction);
+
         CelestiaComponent::CelestiaGamepadAction GamepadRemapDpadUp();
         void GamepadRemapDpadUp(CelestiaComponent::CelestiaGamepadAction);
 
@@ -150,6 +156,8 @@ namespace winrt::CelestiaAppComponent::implementation
         CelestiaComponent::CelestiaGamepadAction gamepadRemapRT{ CelestiaComponent::CelestiaGamepadAction::RollRight };
         CelestiaComponent::CelestiaGamepadAction gamepadRemapLB{ CelestiaComponent::CelestiaGamepadAction::Default };
         CelestiaComponent::CelestiaGamepadAction gamepadRemapRB{ CelestiaComponent::CelestiaGamepadAction::Default };
+        CelestiaComponent::CelestiaGamepadAction gamepadRemapL3{ CelestiaComponent::CelestiaGamepadAction::Default };
+        CelestiaComponent::CelestiaGamepadAction gamepadRemapR3{ CelestiaComponent::CelestiaGamepadAction::Default };
         CelestiaComponent::CelestiaGamepadAction gamepadRemapDpadUp{ CelestiaComponent::CelestiaGamepadAction::PitchUp };
         CelestiaComponent::CelestiaGamepadAction gamepadRemapDpadDown{ CelestiaComponent::CelestiaGamepadAction::PitchDown };
         CelestiaComponent::CelestiaGamepadAction gamepadRemapDpadLeft{ CelestiaComponent::CelestiaGamepadAction::RollLeft };

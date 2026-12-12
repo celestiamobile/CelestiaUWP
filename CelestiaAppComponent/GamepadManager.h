@@ -31,6 +31,8 @@ namespace winrt::CelestiaAppComponent::implementation
         bool isRightBumperPressed{ false };
         bool isLeftTriggerPressed{ false };
         bool isRightTriggerPressed{ false };
+        bool isLeftThumbstickPressed{ false };
+        bool isRightThumbstickPressed{ false };
         bool isDpadUpPressed{ false };
         bool isDpadDownPressed{ false };
         bool isDpadLeftPressed{ false };

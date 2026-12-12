@@ -90,6 +90,8 @@ namespace winrt::CelestiaAppComponent::implementation
         bool isRightTriggerPressedNew = reading.RightTrigger >= 0.5;
         bool isLeftBumperPressedNew = static_cast<int>(reading.Buttons & GamepadButtons::LeftShoulder) != 0;
         bool isRightBumperPressedNew = static_cast<int>(reading.Buttons & GamepadButtons::RightShoulder) != 0;
+        bool isLeftThumbstickPressedNew = static_cast<int>(reading.Buttons & GamepadButtons::LeftThumbstick) != 0;
+        bool isRightThumbstickPressedNew = static_cast<int>(reading.Buttons & GamepadButtons::RightThumbstick) != 0;
         bool isDpadUpPressedNew = static_cast<int>(reading.Buttons & GamepadButtons::DPadUp) != 0;
         bool isDpadDownPressedNew = static_cast<int>(reading.Buttons & GamepadButtons::DPadDown) != 0;
         bool isDpadLeftPressedNew = static_cast<int>(reading.Buttons & GamepadButtons::DPadLeft) != 0;
@@ -147,6 +149,16 @@ namespace winrt::CelestiaAppComponent::implementation
         {
             isRightBumperPressed = isRightBumperPressedNew;
             GamepadButtonAction(appCore, appSettings.GamepadRemapRB(), isRightBumperPressed, CelestiaJoystickButton::Button6);
+        }
+        if (isLeftThumbstickPressedNew != isLeftThumbstickPressed)
+        {
+            isLeftThumbstickPressed = isLeftThumbstickPressedNew;
+            GamepadButtonAction(appCore, appSettings.GamepadRemapL3(), isLeftThumbstickPressed, CelestiaJoystickButton::Button9);
+        }
+        if (isRightThumbstickPressedNew != isRightThumbstickPressed)
+        {
+            isRightThumbstickPressed = isRightThumbstickPressedNew;
+            GamepadButtonAction(appCore, appSettings.GamepadRemapR3(), isRightThumbstickPressed, CelestiaJoystickButton::Button10);
         }
         if (isDpadUpPressedNew != isDpadUpPressed)
         {

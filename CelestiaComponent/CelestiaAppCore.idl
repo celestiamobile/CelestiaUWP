@@ -62,6 +62,8 @@ namespace CelestiaComponent
         Button6 = 5,
         Button7 = 6,
         Button8 = 7,
+        Button9 = 8,
+        Button10 = 9,
     };
 
     enum Cursor

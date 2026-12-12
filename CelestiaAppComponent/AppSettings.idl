@@ -41,6 +41,8 @@ namespace CelestiaAppComponent
         GamepadRemapDpadRight,
         SwapInterval,
         ShadowMapSize,
+        GamepadRemapL3,
+        GamepadRemapR3,
     };
 
     enum AppSettingStringEntry
@@ -81,6 +83,8 @@ namespace CelestiaAppComponent
         CelestiaComponent.CelestiaGamepadAction GamepadRemapRT;
         CelestiaComponent.CelestiaGamepadAction GamepadRemapLB;
         CelestiaComponent.CelestiaGamepadAction GamepadRemapRB;
+        CelestiaComponent.CelestiaGamepadAction GamepadRemapL3;
+        CelestiaComponent.CelestiaGamepadAction GamepadRemapR3;
         CelestiaComponent.CelestiaGamepadAction GamepadRemapDpadUp;
         CelestiaComponent.CelestiaGamepadAction GamepadRemapDpadDown;
         CelestiaComponent.CelestiaGamepadAction GamepadRemapDpadLeft;

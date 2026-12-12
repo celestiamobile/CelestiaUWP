@@ -85,6 +85,12 @@ namespace winrt::CelestiaAppComponent::implementation
         auto gamepadRemapRBResult = propertySet.TryLookup(L"GamepadRemapRB");
         if (gamepadRemapRBResult)
             gamepadRemapRB = static_cast<CelestiaGamepadAction>(unbox_value_or(gamepadRemapRBResult, static_cast<int>(gamepadRemapRB)));
+        auto gamepadRemapL3Result = propertySet.TryLookup(L"GamepadRemapL3");
+        if (gamepadRemapL3Result)
+            gamepadRemapL3 = static_cast<CelestiaGamepadAction>(unbox_value_or(gamepadRemapL3Result, static_cast<int>(gamepadRemapL3)));
+        auto gamepadRemapR3Result = propertySet.TryLookup(L"GamepadRemapR3");
+        if (gamepadRemapR3Result)
+            gamepadRemapR3 = static_cast<CelestiaGamepadAction>(unbox_value_or(gamepadRemapR3Result, static_cast<int>(gamepadRemapR3)));
         auto gamepadRemapDpadLeftResult = propertySet.TryLookup(L"GamepadRemapDpadLeft");
         if (gamepadRemapDpadLeftResult)
             gamepadRemapDpadLeft = static_cast<CelestiaGamepadAction>(unbox_value_or(gamepadRemapDpadLeftResult, static_cast<int>(gamepadRemapDpadLeft)));
@@ -327,6 +333,26 @@ namespace winrt::CelestiaAppComponent::implementation
         gamepadRemapRB = value;
     }
 
+    CelestiaGamepadAction AppSettings::GamepadRemapL3()
+    {
+        return gamepadRemapL3;
+    }
+
+    void AppSettings::GamepadRemapL3(CelestiaGamepadAction value)
+    {
+        gamepadRemapL3 = value;
+    }
+
+    CelestiaGamepadAction AppSettings::GamepadRemapR3()
+    {
+        return gamepadRemapR3;
+    }
+
+    void AppSettings::GamepadRemapR3(CelestiaGamepadAction value)
+    {
+        gamepadRemapR3 = value;
+    }
+
     CelestiaGamepadAction AppSettings::GamepadRemapDpadUp()
     {
         return gamepadRemapDpadUp;
@@ -533,6 +559,12 @@ namespace winrt::CelestiaAppComponent::implementation
         case CelestiaAppComponent::AppSettingInt32Entry::GamepadRemapRB:
             GamepadRemapRB(static_cast<CelestiaGamepadAction>(value));
             break;
+        case CelestiaAppComponent::AppSettingInt32Entry::GamepadRemapL3:
+            GamepadRemapL3(static_cast<CelestiaGamepadAction>(value));
+            break;
+        case CelestiaAppComponent::AppSettingInt32Entry::GamepadRemapR3:
+            GamepadRemapR3(static_cast<CelestiaGamepadAction>(value));
+            break;
         case CelestiaAppComponent::AppSettingInt32Entry::GamepadRemapDpadUp:
             GamepadRemapDpadUp(static_cast<CelestiaGamepadAction>(value));
             break;
@@ -576,6 +608,10 @@ namespace winrt::CelestiaAppComponent::implementation
             return static_cast<int32_t>(GamepadRemapLB());
         case CelestiaAppComponent::AppSettingInt32Entry::GamepadRemapRB:
             return static_cast<int32_t>(GamepadRemapRB());
+        case CelestiaAppComponent::AppSettingInt32Entry::GamepadRemapL3:
+            return static_cast<int32_t>(GamepadRemapL3());
+        case CelestiaAppComponent::AppSettingInt32Entry::GamepadRemapR3:
+            return static_cast<int32_t>(GamepadRemapR3());
         case CelestiaAppComponent::AppSettingInt32Entry::GamepadRemapDpadUp:
             return static_cast<int32_t>(GamepadRemapDpadUp());
         case CelestiaAppComponent::AppSettingInt32Entry::GamepadRemapDpadDown:
@@ -692,6 +728,8 @@ namespace winrt::CelestiaAppComponent::implementation
         settings.Values().Insert(L"GamepadRemapRT", box_value(static_cast<int>(gamepadRemapRT)));
         settings.Values().Insert(L"GamepadRemapLB", box_value(static_cast<int>(gamepadRemapLB)));
         settings.Values().Insert(L"GamepadRemapRB", box_value(static_cast<int>(gamepadRemapRB)));
+        settings.Values().Insert(L"GamepadRemapL3", box_value(static_cast<int>(gamepadRemapL3)));
+        settings.Values().Insert(L"GamepadRemapR3", box_value(static_cast<int>(gamepadRemapR3)));
         settings.Values().Insert(L"GamepadRemapDpadUp", box_value(static_cast<int>(gamepadRemapDpadUp)));
         settings.Values().Insert(L"GamepadRemapDpadDown", box_value(static_cast<int>(gamepadRemapDpadDown)));
         settings.Values().Insert(L"GamepadRemapDpadLeft", box_value(static_cast<int>(gamepadRemapDpadLeft)));
