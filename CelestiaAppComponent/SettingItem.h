@@ -258,6 +258,7 @@ namespace winrt::CelestiaAppComponent::implementation
         hstring Note();
         bool NoteVisibility();
         void ResetToDefault();
+        void Save();
 
     private:
         hstring title;
@@ -277,6 +278,7 @@ namespace winrt::CelestiaAppComponent::implementation
         hstring Note();
         bool NoteVisibility();
         void ResetToDefault();
+        void Save();
 
     private:
         CelestiaAppComponent::AppSettings appSettings;
@@ -301,6 +303,7 @@ namespace winrt::CelestiaAppComponent::implementation
         bool NoteVisibility();
         Microsoft::UI::Xaml::Data::IValueConverter ThumbToolTipValueConverter();
         void ResetToDefault();
+        void Save();
 
     private:
         CelestiaAppComponent::AppSettings appSettings;

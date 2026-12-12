@@ -403,10 +403,16 @@ namespace winrt::CelestiaWinUI::implementation
 
     void SettingCommonUserControl::ResetButton_Click(IInspectable const&, RoutedEventArgs const&)
     {
+        IResettableSettingItem lastResettable{ nullptr };
         for (auto const& item : allItems)
         {
             if (auto resettable = item.try_as<IResettableSettingItem>())
+            {
                 resettable.ResetToDefault();
+                lastResettable = resettable;
+            }
         }
+        if (lastResettable != nullptr)
+            lastResettable.Save();
     }
 }

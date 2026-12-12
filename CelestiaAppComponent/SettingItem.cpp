@@ -549,8 +549,12 @@ namespace winrt::CelestiaAppComponent::implementation
     void AppSettingsBooleanItem::ResetToDefault()
     {
         appSettings.ResetBoolean(entry);
-        appSettings.Save(localSettings);
         RaisePropertyChanged(L"IsEnabled");
+    }
+
+    void AppSettingsBooleanItem::Save()
+    {
+        appSettings.Save(localSettings);
     }
 
     AppSettingsInt32Item::AppSettingsInt32Item(hstring const& title, AppSettings const& appSettings, AppSettingInt32Entry entry, Collections::IVector<CelestiaAppComponent::OptionPair> const& options, Microsoft::Windows::Storage::ApplicationDataContainer const& localSettings, hstring const& note) : appSettings(appSettings), title(title), entry(entry), options(options), localSettings(localSettings), note(note)
@@ -608,8 +612,12 @@ namespace winrt::CelestiaAppComponent::implementation
     void AppSettingsInt32Item::ResetToDefault()
     {
         appSettings.ResetInt32(entry);
-        appSettings.Save(localSettings);
         RaisePropertyChanged(L"Value");
+    }
+
+    void AppSettingsInt32Item::Save()
+    {
+        appSettings.Save(localSettings);
     }
 
     AppSettingsDoubleItem::AppSettingsDoubleItem(hstring const& title, AppSettings const& appSettings, AppSettingDoubleEntry entry, double minValue, double maxValue, double step, Microsoft::Windows::Storage::ApplicationDataContainer const& localSettings, hstring const& note) : appSettings(appSettings), title(title), entry(entry), minValue(minValue), maxValue(maxValue), step(step), localSettings(localSettings), note(note)
@@ -674,8 +682,12 @@ namespace winrt::CelestiaAppComponent::implementation
     void AppSettingsDoubleItem::ResetToDefault()
     {
         appSettings.ResetDouble(entry);
-        appSettings.Save(localSettings);
         RaisePropertyChanged(L"Value");
+    }
+
+    void AppSettingsDoubleItem::Save()
+    {
+        appSettings.Save(localSettings);
     }
 
     LogarithmicSliderValueConverter::LogarithmicSliderValueConverter(double minValue, double maxValue) : minValue(minValue), maxValue(maxValue), logMin(std::log(minValue)), logMax(std::log(maxValue))
