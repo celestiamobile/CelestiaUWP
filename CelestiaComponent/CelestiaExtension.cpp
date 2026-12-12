@@ -1301,10 +1301,10 @@ namespace winrt::CelestiaComponent::implementation
             up ? appCore.KeyUp(static_cast<int32_t>(VirtualKey::NumberPad6), 0) : appCore.KeyDown(static_cast<int32_t>(VirtualKey::NumberPad6), 0);
             break;
         case CelestiaGamepadAction::RollLeft:
-            up ? appCore.KeyUp(static_cast<int32_t>(VirtualKey::NumberPad7), 0) : appCore.KeyDown(static_cast<int32_t>(VirtualKey::NumberPad7), 0);
+            up ? appCore.JoystickButtonUp(CelestiaJoystickButton::Button7) : appCore.JoystickButtonDown(CelestiaJoystickButton::Button7);
             break;
         case CelestiaGamepadAction::RollRight:
-            up ? appCore.KeyUp(static_cast<int32_t>(VirtualKey::NumberPad9), 0) : appCore.KeyDown(static_cast<int32_t>(VirtualKey::NumberPad9), 0);
+            up ? appCore.JoystickButtonUp(CelestiaJoystickButton::Button8) : appCore.JoystickButtonDown(CelestiaJoystickButton::Button8);
             break;
         default:
             break;
