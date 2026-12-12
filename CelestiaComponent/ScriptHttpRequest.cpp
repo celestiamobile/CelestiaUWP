@@ -540,6 +540,9 @@ struct Work
             option(handle, WINHTTP_OPTION_MAX_RESPONSE_HEADER_SIZE, MaxHttpHeaderBytes);
             // Do not drain a redirect/error body to recycle the connection.
             option(handle, WINHTTP_OPTION_MAX_RESPONSE_DRAIN_SIZE, 0);
+            // Enforce only the CELX overall deadline via remaining() rather than WinHTTP's 30-90s defaults.
+            require(WinHttpSetTimeouts(handle, 0, 0, 0, 0), "Could not configure HTTP timeouts");
+            option(handle, WINHTTP_OPTION_RECEIVE_RESPONSE_TIMEOUT, 0);
             exchange.listen();
             auto length = static_cast<DWORD>(options.body.size());
             remaining();
