@@ -546,6 +546,13 @@ namespace winrt::CelestiaAppComponent::implementation
         return !note.empty();
     }
 
+    void AppSettingsBooleanItem::ResetToDefault()
+    {
+        appSettings.ResetBoolean(entry);
+        appSettings.Save(localSettings);
+        RaisePropertyChanged(L"IsEnabled");
+    }
+
     AppSettingsInt32Item::AppSettingsInt32Item(hstring const& title, AppSettings const& appSettings, AppSettingInt32Entry entry, Collections::IVector<CelestiaAppComponent::OptionPair> const& options, Microsoft::Windows::Storage::ApplicationDataContainer const& localSettings, hstring const& note) : appSettings(appSettings), title(title), entry(entry), options(options), localSettings(localSettings), note(note)
     {
         itemTitles = single_threaded_observable_vector<hstring>();
@@ -596,6 +603,13 @@ namespace winrt::CelestiaAppComponent::implementation
     bool AppSettingsInt32Item::NoteVisibility()
     {
         return !note.empty();
+    }
+
+    void AppSettingsInt32Item::ResetToDefault()
+    {
+        appSettings.ResetInt32(entry);
+        appSettings.Save(localSettings);
+        RaisePropertyChanged(L"Value");
     }
 
     AppSettingsDoubleItem::AppSettingsDoubleItem(hstring const& title, AppSettings const& appSettings, AppSettingDoubleEntry entry, double minValue, double maxValue, double step, Microsoft::Windows::Storage::ApplicationDataContainer const& localSettings, hstring const& note) : appSettings(appSettings), title(title), entry(entry), minValue(minValue), maxValue(maxValue), step(step), localSettings(localSettings), note(note)
@@ -655,6 +669,13 @@ namespace winrt::CelestiaAppComponent::implementation
     Microsoft::UI::Xaml::Data::IValueConverter AppSettingsDoubleItem::ThumbToolTipValueConverter()
     {
         return nullptr;
+    }
+
+    void AppSettingsDoubleItem::ResetToDefault()
+    {
+        appSettings.ResetDouble(entry);
+        appSettings.Save(localSettings);
+        RaisePropertyChanged(L"Value");
     }
 
     LogarithmicSliderValueConverter::LogarithmicSliderValueConverter(double minValue, double maxValue) : minValue(minValue), maxValue(maxValue), logMin(std::log(minValue)), logMax(std::log(maxValue))

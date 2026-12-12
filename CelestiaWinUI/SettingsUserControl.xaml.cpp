@@ -441,17 +441,21 @@ namespace winrt::CelestiaWinUI::implementation
                 OptionPair(13, LocalizationHelper::Localize(L"Roll Left", L"Game controller action")),
                 OptionPair(14, LocalizationHelper::Localize(L"Roll Right", L"Game controller action")),
             });
+        auto allActionsWithDefault = single_threaded_vector<OptionPair>();
+        allActionsWithDefault.Append(OptionPair(static_cast<int32_t>(CelestiaComponent::CelestiaGamepadAction::Default), LocalizationHelper::Localize(L"Default", L"")));
+        for (auto const& option : allActions)
+            allActionsWithDefault.Append(option);
         auto gamepadSettingItemGroupItems = single_threaded_observable_vector<IInspectable>();
         gamepadSettingItemGroupItems.ReplaceAll(std::vector<IInspectable>
             {
                 SettingHeaderItem(LocalizationHelper::Localize(L"Buttons", L"Settings for game controller buttons")),
                 AppSettingsInt32Item(LocalizationHelper::Localize(L"A / X", L"Game controller button"), appSettings, AppSettingInt32Entry::GamepadRemapA, allActions, localSettings),
-                AppSettingsInt32Item(LocalizationHelper::Localize(L"B / Circle", L"Game controller button"), appSettings, AppSettingInt32Entry::GamepadRemapB, allActions, localSettings),
+                AppSettingsInt32Item(LocalizationHelper::Localize(L"B / Circle", L"Game controller button"), appSettings, AppSettingInt32Entry::GamepadRemapB, allActionsWithDefault, localSettings),
                 AppSettingsInt32Item(LocalizationHelper::Localize(L"X / Square", L"Game controller button"), appSettings, AppSettingInt32Entry::GamepadRemapX, allActions, localSettings),
-                AppSettingsInt32Item(LocalizationHelper::Localize(L"Y / Triangle", L"Game controller button"), appSettings, AppSettingInt32Entry::GamepadRemapY, allActions, localSettings),
-                AppSettingsInt32Item(LocalizationHelper::Localize(L"LB / L1", L"Game controller button"), appSettings, AppSettingInt32Entry::GamepadRemapLB, allActions, localSettings),
+                AppSettingsInt32Item(LocalizationHelper::Localize(L"Y / Triangle", L"Game controller button"), appSettings, AppSettingInt32Entry::GamepadRemapY, allActionsWithDefault, localSettings),
+                AppSettingsInt32Item(LocalizationHelper::Localize(L"LB / L1", L"Game controller button"), appSettings, AppSettingInt32Entry::GamepadRemapLB, allActionsWithDefault, localSettings),
                 AppSettingsInt32Item(LocalizationHelper::Localize(L"LT / L2", L"Game controller button"), appSettings, AppSettingInt32Entry::GamepadRemapLT, allActions, localSettings),
-                AppSettingsInt32Item(LocalizationHelper::Localize(L"RB / R1", L"Game controller button"), appSettings, AppSettingInt32Entry::GamepadRemapRB, allActions, localSettings),
+                AppSettingsInt32Item(LocalizationHelper::Localize(L"RB / R1", L"Game controller button"), appSettings, AppSettingInt32Entry::GamepadRemapRB, allActionsWithDefault, localSettings),
                 AppSettingsInt32Item(LocalizationHelper::Localize(L"RT / R2", L"Game controller button"), appSettings, AppSettingInt32Entry::GamepadRemapRT, allActions, localSettings),
                 AppSettingsInt32Item(LocalizationHelper::Localize(L"D-pad Up", L"Game controller button"), appSettings, AppSettingInt32Entry::GamepadRemapDpadUp, allActions, localSettings),
                 AppSettingsInt32Item(LocalizationHelper::Localize(L"D-pad Down", L"Game controller button"), appSettings, AppSettingInt32Entry::GamepadRemapDpadDown, allActions, localSettings),
@@ -463,6 +467,7 @@ namespace winrt::CelestiaWinUI::implementation
                 CelestiaWinUI::SettingGroupSeparator(),
                 AppSettingsBooleanItem(LocalizationHelper::Localize(L"Invert Horizontally", L"Invert game controller thumbstick axis horizontally"), appSettings, AppSettingBooleanEntry::GamepadInvertX, localSettings),
                 AppSettingsBooleanItem(LocalizationHelper::Localize(L"Invert Vertically", L"Invert game controller thumbstick axis vertically"), appSettings, AppSettingBooleanEntry::GamepadInvertY, localSettings),
+                CelestiaWinUI::SettingResetItem(LocalizationHelper::Localize(L"Reset to Default", L"Reset celestia.cfg, data directory location")),
             });
         itemGroups.Append(CelestiaWinUI::SettingsNavigationItemGroup(LocalizationHelper::Localize(L"Game Controller", L"Settings for game controller"), Symbol::XboxOneConsole, gamepadSettingItemGroupItems));
 

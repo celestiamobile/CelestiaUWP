@@ -152,6 +152,14 @@
                 Title="{x:Bind Title, Mode=OneTime}"/>
         </DataTemplate>
 
+        <DataTemplate x:Key="ResetItemTemplate" x:DataType="local:SettingResetItem">
+            <Button
+                Margin="0,12,0,0"
+                HorizontalAlignment="Left"
+                Click="ResetButton_Click"
+                Content="{x:Bind Title, Mode=OneTime}"/>
+        </DataTemplate>
+
         <local:SettingTemplateSelector
             x:Key="SettingsTemplateSelector"
             Toggle="{StaticResource ToggleItemTemplate}"
@@ -161,7 +169,8 @@
             Info="{StaticResource InfoItemTemplate}"
             Separator="{StaticResource SeparatorItemTemplate}"
             DataDirectory="{StaticResource DataDirectoryItemTemplate}"
-            ConfigFile="{StaticResource ConfigFileItemTemplate}"/>
+            ConfigFile="{StaticResource ConfigFileItemTemplate}"
+            Reset="{StaticResource ResetItemTemplate}"/>
 
         <DataTemplate x:Key="SettingListItemTemplate" x:DataType="local:SettingListItem">
             <Grid Margin="{x:Bind Margin, Mode=OneWay}">

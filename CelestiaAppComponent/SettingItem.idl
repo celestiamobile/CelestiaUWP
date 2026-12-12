@@ -11,6 +11,11 @@ import "AppSettings.idl";
 
 namespace CelestiaAppComponent
 {
+    interface IResettableSettingItem
+    {
+        void ResetToDefault();
+    };
+
     [default_interface]
     unsealed runtimeclass SettingBaseItem : Microsoft.UI.Xaml.Data.INotifyPropertyChanged
     {
@@ -103,7 +108,7 @@ namespace CelestiaAppComponent
     }
 
     [default_interface]
-    runtimeclass AppSettingsBooleanItem : SettingBooleanItem
+    runtimeclass AppSettingsBooleanItem : SettingBooleanItem, IResettableSettingItem
     {
         AppSettingsBooleanItem(String title, CelestiaAppComponent.AppSettings appSettings, CelestiaAppComponent.AppSettingBooleanEntry entry, Microsoft.Windows.Storage.ApplicationDataContainer localSettings);
         AppSettingsBooleanItem(String title, CelestiaAppComponent.AppSettings appSettings, CelestiaAppComponent.AppSettingBooleanEntry entry, Microsoft.Windows.Storage.ApplicationDataContainer localSettings, String note);
@@ -124,14 +129,14 @@ namespace CelestiaAppComponent
     }
 
     [default_interface]
-    runtimeclass AppSettingsInt32Item : SettingInt32Item
+    runtimeclass AppSettingsInt32Item : SettingInt32Item, IResettableSettingItem
     {
         AppSettingsInt32Item(String title, CelestiaAppComponent.AppSettings appSettings, CelestiaAppComponent.AppSettingInt32Entry entry, Windows.Foundation.Collections.IVector<OptionPair> options, Microsoft.Windows.Storage.ApplicationDataContainer localSettings);
         AppSettingsInt32Item(String title, CelestiaAppComponent.AppSettings appSettings, CelestiaAppComponent.AppSettingInt32Entry entry, Windows.Foundation.Collections.IVector<OptionPair> options, Microsoft.Windows.Storage.ApplicationDataContainer localSettings, String note);
     }
 
     [default_interface]
-    runtimeclass AppSettingsDoubleItem : SettingDoubleItem
+    runtimeclass AppSettingsDoubleItem : SettingDoubleItem, IResettableSettingItem
     {
         AppSettingsDoubleItem(String title, CelestiaAppComponent.AppSettings appSettings, CelestiaAppComponent.AppSettingDoubleEntry entry, Double minValue, Double maxValue, Double step, Microsoft.Windows.Storage.ApplicationDataContainer localSettings);
         AppSettingsDoubleItem(String title, CelestiaAppComponent.AppSettings appSettings, CelestiaAppComponent.AppSettingDoubleEntry entry, Double minValue, Double maxValue, Double step, Microsoft.Windows.Storage.ApplicationDataContainer localSettings, String note);

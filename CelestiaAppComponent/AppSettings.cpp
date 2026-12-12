@@ -654,6 +654,21 @@ namespace winrt::CelestiaAppComponent::implementation
         }
     }
 
+    void AppSettings::ResetBoolean(CelestiaAppComponent::AppSettingBooleanEntry entry)
+    {
+        SetBoolean(entry, make_self<AppSettings>()->GetBoolean(entry));
+    }
+
+    void AppSettings::ResetInt32(CelestiaAppComponent::AppSettingInt32Entry entry)
+    {
+        SetInt32(entry, make_self<AppSettings>()->GetInt32(entry));
+    }
+
+    void AppSettings::ResetDouble(CelestiaAppComponent::AppSettingDoubleEntry entry)
+    {
+        SetDouble(entry, make_self<AppSettings>()->GetDouble(entry));
+    }
+
     void AppSettings::Save(Microsoft::Windows::Storage::ApplicationDataContainer const& settings)
     {
         settings.Values().Insert(L"FullDPI", box_value(useFullDPI));

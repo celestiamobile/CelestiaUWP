@@ -15,6 +15,7 @@ namespace winrt::CelestiaAppComponent::implementation
 {
     struct AppSettings : AppSettingsT<AppSettings>
     {
+        AppSettings() = default;
         AppSettings(Microsoft::Windows::Storage::ApplicationDataContainer const& settings);
 
         bool UseFullDPI();
@@ -118,6 +119,9 @@ namespace winrt::CelestiaAppComponent::implementation
         hstring GetString(CelestiaAppComponent::AppSettingStringEntry entry);
         void SetDouble(CelestiaAppComponent::AppSettingDoubleEntry entry, double value);
         double GetDouble(CelestiaAppComponent::AppSettingDoubleEntry entry);
+        void ResetBoolean(CelestiaAppComponent::AppSettingBooleanEntry entry);
+        void ResetInt32(CelestiaAppComponent::AppSettingInt32Entry entry);
+        void ResetDouble(CelestiaAppComponent::AppSettingDoubleEntry entry);
 
         void Save(Microsoft::Windows::Storage::ApplicationDataContainer const& settings);
 
@@ -139,13 +143,13 @@ namespace winrt::CelestiaAppComponent::implementation
         int32_t shadowMapSize{ 0 };
 
         CelestiaComponent::CelestiaGamepadAction gamepadRemapA{ CelestiaComponent::CelestiaGamepadAction::MoveSlower };
-        CelestiaComponent::CelestiaGamepadAction gamepadRemapB{ CelestiaComponent::CelestiaGamepadAction::None };
+        CelestiaComponent::CelestiaGamepadAction gamepadRemapB{ CelestiaComponent::CelestiaGamepadAction::Default };
         CelestiaComponent::CelestiaGamepadAction gamepadRemapX{ CelestiaComponent::CelestiaGamepadAction::MoveFaster };
-        CelestiaComponent::CelestiaGamepadAction gamepadRemapY{ CelestiaComponent::CelestiaGamepadAction::None };
+        CelestiaComponent::CelestiaGamepadAction gamepadRemapY{ CelestiaComponent::CelestiaGamepadAction::Default };
         CelestiaComponent::CelestiaGamepadAction gamepadRemapLT{ CelestiaComponent::CelestiaGamepadAction::RollLeft };
         CelestiaComponent::CelestiaGamepadAction gamepadRemapRT{ CelestiaComponent::CelestiaGamepadAction::RollRight };
-        CelestiaComponent::CelestiaGamepadAction gamepadRemapLB{ CelestiaComponent::CelestiaGamepadAction::None };
-        CelestiaComponent::CelestiaGamepadAction gamepadRemapRB{ CelestiaComponent::CelestiaGamepadAction::None };
+        CelestiaComponent::CelestiaGamepadAction gamepadRemapLB{ CelestiaComponent::CelestiaGamepadAction::Default };
+        CelestiaComponent::CelestiaGamepadAction gamepadRemapRB{ CelestiaComponent::CelestiaGamepadAction::Default };
         CelestiaComponent::CelestiaGamepadAction gamepadRemapDpadUp{ CelestiaComponent::CelestiaGamepadAction::PitchUp };
         CelestiaComponent::CelestiaGamepadAction gamepadRemapDpadDown{ CelestiaComponent::CelestiaGamepadAction::PitchDown };
         CelestiaComponent::CelestiaGamepadAction gamepadRemapDpadLeft{ CelestiaComponent::CelestiaGamepadAction::RollLeft };

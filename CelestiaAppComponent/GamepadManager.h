@@ -11,6 +11,7 @@
 
 #include "GamepadManager.g.h"
 #include <mutex>
+#include <optional>
 
 namespace winrt::CelestiaAppComponent::implementation
 {
@@ -36,7 +37,7 @@ namespace winrt::CelestiaAppComponent::implementation
         bool isDpadRightPressed{ false };
         std::mutex connectedGamepadMutex;
 
-        void GamepadButtonAction(CelestiaComponent::CelestiaAppCore const& appCore, CelestiaComponent::CelestiaGamepadAction action, bool pressed);
+        void GamepadButtonAction(CelestiaComponent::CelestiaAppCore const& appCore, CelestiaComponent::CelestiaGamepadAction action, bool pressed, std::optional<CelestiaComponent::CelestiaJoystickButton> defaultButton = std::nullopt);
         void GamepadJoystickAction(CelestiaComponent::CelestiaAppCore const& appCore, CelestiaComponent::CelestiaJoystickAxis axis, double amount);
         void UpdateGamepad();
         Windows::Gaming::Input::Gamepad GetFirstGamepad();

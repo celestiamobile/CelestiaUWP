@@ -14,6 +14,7 @@
 #include "SettingListItem.g.h"
 #include "SettingGroupSeparator.g.h"
 #include "SettingInfoItem.g.h"
+#include "SettingResetItem.g.h"
 #include "SettingCommonUserControl.g.h"
 
 namespace winrt::CelestiaWinUI::implementation
@@ -46,6 +47,8 @@ namespace winrt::CelestiaWinUI::implementation
         void DataDirectory(Microsoft::UI::Xaml::DataTemplate const&);
         Microsoft::UI::Xaml::DataTemplate ConfigFile();
         void ConfigFile(Microsoft::UI::Xaml::DataTemplate const&);
+        Microsoft::UI::Xaml::DataTemplate Reset();
+        void Reset(Microsoft::UI::Xaml::DataTemplate const&);
 
         Microsoft::UI::Xaml::DataTemplate SelectTemplateCore(Windows::Foundation::IInspectable const& item, Microsoft::UI::Xaml::DependencyObject const&);
         Microsoft::UI::Xaml::DataTemplate SelectTemplateCore(Windows::Foundation::IInspectable const& item);
@@ -59,6 +62,7 @@ namespace winrt::CelestiaWinUI::implementation
         Microsoft::UI::Xaml::DataTemplate separator{ nullptr };
         Microsoft::UI::Xaml::DataTemplate dataDirectory{ nullptr };
         Microsoft::UI::Xaml::DataTemplate configFile{ nullptr };
+        Microsoft::UI::Xaml::DataTemplate reset{ nullptr };
     };
 
     struct SettingListItem : SettingListItemT<SettingListItem>
@@ -100,6 +104,15 @@ namespace winrt::CelestiaWinUI::implementation
         hstring title;
     };
 
+    struct SettingResetItem : SettingResetItemT<SettingResetItem>
+    {
+        SettingResetItem(hstring const& title);
+        hstring Title();
+
+    private:
+        hstring title;
+    };
+
     struct SettingCommonUserControl : SettingCommonUserControlT<SettingCommonUserControl>
     {
         SettingCommonUserControl(Windows::Foundation::Collections::IObservableVector<Windows::Foundation::IInspectable> const& settingItems, CelestiaWinUI::SettingParameter const& parameter);
@@ -112,6 +125,7 @@ namespace winrt::CelestiaWinUI::implementation
         void DataDirectoryResetButton_Click(Windows::Foundation::IInspectable const& sender, Microsoft::UI::Xaml::RoutedEventArgs const&);
         fire_and_forget ConfigFileChangeButton_Click(Windows::Foundation::IInspectable const& sender, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void ConfigFileResetButton_Click(Windows::Foundation::IInspectable const& sender, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void ResetButton_Click(Windows::Foundation::IInspectable const& sender, Microsoft::UI::Xaml::RoutedEventArgs const&);
 
     private:
         Windows::Foundation::Collections::IObservableVector<Windows::Foundation::IInspectable> allItems;
@@ -143,6 +157,10 @@ namespace winrt::CelestiaWinUI::factory_implementation
     };
 
     struct SettingInfoItem : SettingInfoItemT<SettingInfoItem, implementation::SettingInfoItem>
+    {
+    };
+
+    struct SettingResetItem : SettingResetItemT<SettingResetItem, implementation::SettingResetItem>
     {
     };
 

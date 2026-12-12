@@ -50,8 +50,14 @@ namespace winrt::CelestiaAppComponent::implementation
             });
     }
 
-    void GamepadManager::GamepadButtonAction(CelestiaAppCore const& appCore, CelestiaComponent::CelestiaGamepadAction action, bool pressed)
+    void GamepadManager::GamepadButtonAction(CelestiaAppCore const& appCore, CelestiaComponent::CelestiaGamepadAction action, bool pressed, std::optional<CelestiaComponent::CelestiaJoystickButton> defaultButton)
     {
+        if (action == CelestiaComponent::CelestiaGamepadAction::Default)
+        {
+            if (defaultButton.has_value())
+                pressed ? appCore.JoystickButtonDown(*defaultButton) : appCore.JoystickButtonUp(*defaultButton);
+            return;
+        }
         CelestiaExtension::InvokeCelestiaGamepadAction(appCore, action, !pressed);
     }
 
@@ -110,7 +116,7 @@ namespace winrt::CelestiaAppComponent::implementation
         if (isBPressedNew != isBPressed)
         {
             isBPressed = isBPressedNew;
-            GamepadButtonAction(appCore, appSettings.GamepadRemapB(), isBPressed);
+            GamepadButtonAction(appCore, appSettings.GamepadRemapB(), isBPressed, CelestiaJoystickButton::Button3);
         }
         if (isXPressedNew != isXPressed)
         {
@@ -120,7 +126,7 @@ namespace winrt::CelestiaAppComponent::implementation
         if (isYPressedNew != isYPressed)
         {
             isYPressed = isYPressedNew;
-            GamepadButtonAction(appCore, appSettings.GamepadRemapY(), isYPressed);
+            GamepadButtonAction(appCore, appSettings.GamepadRemapY(), isYPressed, CelestiaJoystickButton::Button4);
         }
         if (isLeftTriggerPressedNew != isLeftTriggerPressed)
         {
@@ -135,12 +141,12 @@ namespace winrt::CelestiaAppComponent::implementation
         if (isLeftBumperPressedNew != isLeftBumperPressed)
         {
             isLeftBumperPressed = isLeftBumperPressedNew;
-            GamepadButtonAction(appCore, appSettings.GamepadRemapLB(), isLeftBumperPressed);
+            GamepadButtonAction(appCore, appSettings.GamepadRemapLB(), isLeftBumperPressed, CelestiaJoystickButton::Button5);
         }
         if (isRightBumperPressedNew != isRightBumperPressed)
         {
             isRightBumperPressed = isRightBumperPressedNew;
-            GamepadButtonAction(appCore, appSettings.GamepadRemapRB(), isRightBumperPressed);
+            GamepadButtonAction(appCore, appSettings.GamepadRemapRB(), isRightBumperPressed, CelestiaJoystickButton::Button6);
         }
         if (isDpadUpPressedNew != isDpadUpPressed)
         {

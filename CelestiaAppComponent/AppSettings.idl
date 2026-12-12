@@ -96,6 +96,9 @@ namespace CelestiaAppComponent
         String GetString(AppSettingStringEntry entry);
         void SetDouble(AppSettingDoubleEntry entry, Double value);
         Double GetDouble(AppSettingDoubleEntry entry);
+        void ResetBoolean(AppSettingBooleanEntry entry);
+        void ResetInt32(AppSettingInt32Entry entry);
+        void ResetDouble(AppSettingDoubleEntry entry);
 
         Boolean GamepadInvertX;
         Boolean GamepadInvertY;

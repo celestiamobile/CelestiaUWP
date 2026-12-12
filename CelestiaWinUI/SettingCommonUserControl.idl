@@ -30,6 +30,7 @@ namespace CelestiaWinUI
         Microsoft.UI.Xaml.DataTemplate Separator;
         Microsoft.UI.Xaml.DataTemplate DataDirectory;
         Microsoft.UI.Xaml.DataTemplate ConfigFile;
+        Microsoft.UI.Xaml.DataTemplate Reset;
     }
 
     [default_interface]
@@ -54,6 +55,13 @@ namespace CelestiaWinUI
     runtimeclass SettingInfoItem
     {
         SettingInfoItem(String title);
+        String Title{ get; };
+    }
+
+    [default_interface]
+    runtimeclass SettingResetItem
+    {
+        SettingResetItem(String title);
         String Title{ get; };
     }
 

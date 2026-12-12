@@ -21,6 +21,9 @@
 #if __has_include("SettingInfoItem.g.cpp")
 #include "SettingInfoItem.g.cpp"
 #endif
+#if __has_include("SettingResetItem.g.cpp")
+#include "SettingResetItem.g.cpp"
+#endif
 #if __has_include("SettingCommonUserControl.g.cpp")
 #include "SettingCommonUserControl.g.cpp"
 #endif
@@ -131,6 +134,16 @@ namespace winrt::CelestiaWinUI::implementation
         configFile = value;
     }
 
+    DataTemplate SettingTemplateSelector::Reset()
+    {
+        return reset;
+    }
+
+    void SettingTemplateSelector::Reset(DataTemplate const& value)
+    {
+        reset = value;
+    }
+
     DataTemplate SettingTemplateSelector::SelectTemplateCore(IInspectable const& item, DependencyObject const&)
     {
         return SelectTemplateCore(item);
@@ -146,6 +159,7 @@ namespace winrt::CelestiaWinUI::implementation
         if (item.try_as<CelestiaWinUI::SettingGroupSeparator>() != nullptr) return separator;
         if (item.try_as<SettingDataDirectoryItem>() != nullptr) return dataDirectory;
         if (item.try_as<SettingConfigFileItem>() != nullptr) return configFile;
+        if (item.try_as<CelestiaWinUI::SettingResetItem>() != nullptr) return reset;
         return nullptr;
     }
 
@@ -154,6 +168,15 @@ namespace winrt::CelestiaWinUI::implementation
     }
 
     hstring SettingInfoItem::Title()
+    {
+        return title;
+    }
+
+    SettingResetItem::SettingResetItem(hstring const& title) : title(title)
+    {
+    }
+
+    hstring SettingResetItem::Title()
     {
         return title;
     }
@@ -376,5 +399,14 @@ namespace winrt::CelestiaWinUI::implementation
         auto button = sender.as<Controls::Button>();
         auto item = button.DataContext().as<SettingConfigFileItem>();
         item.Path(L"");
+    }
+
+    void SettingCommonUserControl::ResetButton_Click(IInspectable const&, RoutedEventArgs const&)
+    {
+        for (auto const& item : allItems)
+        {
+            if (auto resettable = item.try_as<IResettableSettingItem>())
+                resettable.ResetToDefault();
+        }
     }
 }
