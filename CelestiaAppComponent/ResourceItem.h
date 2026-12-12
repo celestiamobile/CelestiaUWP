@@ -10,6 +10,7 @@
 #pragma once
 
 #include "ResourceItem.g.h"
+#include <vector>
 
 namespace winrt::CelestiaAppComponent::implementation
 {
@@ -23,6 +24,7 @@ namespace winrt::CelestiaAppComponent::implementation
         hstring Type();
         hstring DemoObjectName();
         hstring MainScriptName();
+        Windows::Foundation::Collections::IVectorView<hstring> PreservedPaths();
 
         static CelestiaAppComponent::ResourceItem TryParse(hstring const& data);
 
@@ -37,6 +39,7 @@ namespace winrt::CelestiaAppComponent::implementation
         hstring type;
         hstring demoObjectName;
         hstring mainScriptName;
+        std::vector<hstring> preservedPaths;
         Windows::Data::Json::IJsonValue minVersion{ nullptr };
         Windows::Data::Json::IJsonValue maxVersion{ nullptr };
     };

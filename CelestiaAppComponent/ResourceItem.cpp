@@ -59,6 +59,11 @@ namespace winrt::CelestiaAppComponent::implementation
         return mainScriptName;
     }
 
+    Windows::Foundation::Collections::IVectorView<hstring> ResourceItem::PreservedPaths()
+    {
+        return single_threaded_vector<hstring>(std::vector<hstring>(preservedPaths)).GetView();
+    }
+
     CelestiaAppComponent::ResourceItem ResourceItem::TryParse(hstring const& data)
     {
         auto object = JsonObject::Parse(data);
@@ -72,6 +77,12 @@ namespace winrt::CelestiaAppComponent::implementation
         auto demoObjectName = object.GetNamedString(L"objectName", L"");
         auto mainScriptName = object.GetNamedString(L"mainScriptName", L"");
         auto item = make_self<ResourceItem>(name, id, url, checksum, type, demoObjectName, mainScriptName);
+        auto preservedPaths = object.GetNamedValue(L"preservedPaths", nullptr);
+        if (preservedPaths && preservedPaths.ValueType() != JsonValueType::Null)
+        {
+            for (auto const& path : preservedPaths.GetArray())
+                item->preservedPaths.push_back(path.GetString());
+        }
         auto readVersion = [&](hstring const& key) -> IJsonValue {
             auto value = object.GetNamedValue(key, nullptr);
             if (!value || value.ValueType() == JsonValueType::Null) return nullptr;
@@ -102,6 +113,13 @@ namespace winrt::CelestiaAppComponent::implementation
             object.SetNamedValue(L"objectName", JsonValue::CreateStringValue(demoObjectName));
         if (!mainScriptName.empty())
             object.SetNamedValue(L"mainScriptName", JsonValue::CreateStringValue(mainScriptName));
+        if (!preservedPaths.empty())
+        {
+            JsonArray paths;
+            for (auto const& path : preservedPaths)
+                paths.Append(JsonValue::CreateStringValue(path));
+            object.SetNamedValue(L"preservedPaths", paths);
+        }
         if (minVersion)
             object.SetNamedValue(L"minVersion", minVersion);
         if (maxVersion)

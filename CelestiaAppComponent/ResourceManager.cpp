@@ -10,6 +10,7 @@
 #include "pch.h"
 #include "ResourceManager.h"
 #include "FileSystemPath.h"
+#include "ResourcePreservation.h"
 #if __has_include("ResourceManager.g.cpp")
 #include "ResourceManager.g.cpp"
 #endif
@@ -485,9 +486,21 @@ namespace winrt::CelestiaAppComponent::implementation
                 errorType = CelestiaAppComponent::ResourceErrorType::WriteFile;
                 co_await WriteDescriptionFile(stagingFolder, item);
                 auto destinationPath = FileSystemPath(ItemPath(item).c_str());
+                std::vector<std::wstring> preservedPaths;
+                if (item.Type() == L"script" || item.Type() == L"hook")
+                {
+                    for (auto const& path : item.PreservedPaths())
+                        preservedPaths.emplace_back(path);
+                }
                 if (item.Type() == L"hook" && ReadInstalledHook(ItemPath(item)) == nullptr)
                     SetHookEnabled(item.ID(), false);
                 co_await resume_background();
+                if (cancellation())
+                    throw hresult_canceled();
+                PreserveResourcePaths(std::move(preservedPaths), destinationPath, stagingPath, [&] {
+                    if (cancellation())
+                        throw hresult_canceled();
+                });
                 if (cancellation())
                     throw hresult_canceled();
                 CommitResourceInstallation(stagingPath, destinationPath);

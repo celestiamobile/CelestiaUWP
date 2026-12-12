@@ -20,6 +20,7 @@ namespace CelestiaAppComponent
         String Type{ get; };
         String DemoObjectName{ get; };
         String MainScriptName{ get; };
+        Windows.Foundation.Collections.IVectorView<String> PreservedPaths{ get; };
         static ResourceItem TryParse(String data);
         Windows.Data.Json.JsonObject JSONRepresentation{ get; };
         Boolean SupportsApiVersion(Int32 version);
