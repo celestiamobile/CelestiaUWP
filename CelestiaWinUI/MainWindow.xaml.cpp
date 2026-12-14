@@ -1496,13 +1496,23 @@ namespace winrt::CelestiaWinUI::implementation
 
     void MainWindow::CaptureImage()
     {
+        const bool transparent = (GetKeyState(VK_MENU) & 0x8000) != 0;
         auto tempFolder{ AppDataHelper::TemporaryFolder() };
         auto path = PathHelper::Combine(tempFolder.Path(), to_hstring(GuidHelper::CreateNewGuid()) + L".png");
-        renderer.EnqueueTask([weak_this{ get_weak() }, path]()
+        renderer.EnqueueTask([weak_this{ get_weak() }, path, transparent]()
             {
                 auto strong_this{ weak_this.get() };
                 if (strong_this == nullptr) return;
-                if (strong_this->appCore.SaveScreenshot(path))
+                const bool wasTransparent = strong_this->appCore.TransparentBackground();
+                if (transparent)
+                {
+                    strong_this->appCore.TransparentBackground(true);
+                    strong_this->appCore.Draw();
+                }
+                const bool success = strong_this->appCore.SaveScreenshot(path);
+                if (transparent)
+                    strong_this->appCore.TransparentBackground(wasTransparent);
+                if (success)
                 {
                     strong_this->DispatcherQueue().TryEnqueue(Microsoft::UI::Dispatching::DispatcherQueuePriority::Normal, [weak_this{ strong_this->get_weak() }, path]()
                         {

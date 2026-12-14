@@ -1020,6 +1020,16 @@ void CelestiaAppCore::Enable##flag(bool value) \
         core->getRenderer()->setToneMappingMode(static_cast<ToneMappingMode>(toneMapping));
     }
 
+    bool CelestiaAppCore::TransparentBackground()
+    {
+        return core->getRenderer()->getTransparentBackground();
+    }
+
+    void CelestiaAppCore::TransparentBackground(bool enabled)
+    {
+        core->getRenderer()->setTransparentBackground(enabled);
+    }
+
     bool CelestiaAppCore::SceneMSAA()
     {
         return core->getSceneMSAASamples() > 1;
