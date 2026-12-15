@@ -9,7 +9,9 @@
 
 #include "pch.h"
 #include <algorithm>
+#include <cmath>
 #include <string_view>
+#include <celengine/glsupport.h>
 #include <celengine/location.h>
 #include <celestia/celestiastate.h>
 #include <celestia/configfile.h>
@@ -1008,6 +1010,46 @@ void CelestiaAppCore::Enable##flag(bool value) \
     void CelestiaAppCore::StarExposure(float starExposure)
     {
         core->getRenderer()->setStarExposure(starExposure);
+    }
+
+    int32_t CelestiaAppCore::ExposureMode()
+    {
+        return static_cast<int32_t>(core->getRenderer()->getExposureMode());
+    }
+
+    void CelestiaAppCore::ExposureMode(int32_t mode)
+    {
+        core->getRenderer()->setExposureMode(celestia::gl::sRGBRendering ? static_cast<::ExposureMode>(mode) : ::ExposureMode::Legacy);
+    }
+
+    float CelestiaAppCore::CameraExposureEV()
+    {
+        return std::log2(core->getRenderer()->getCameraExposure());
+    }
+
+    void CelestiaAppCore::CameraExposureEV(float ev)
+    {
+        core->getRenderer()->setCameraExposure(std::exp2(ev));
+    }
+
+    float CelestiaAppCore::AutoExposureCompensation()
+    {
+        return core->getRenderer()->getAutoExposureCompensation();
+    }
+
+    void CelestiaAppCore::AutoExposureCompensation(float ev)
+    {
+        core->getRenderer()->setAutoExposureCompensation(ev);
+    }
+
+    int32_t CelestiaAppCore::AutoExposureMeteringRate()
+    {
+        return core->getRenderer()->getAutoExposureMeteringRate();
+    }
+
+    void CelestiaAppCore::AutoExposureMeteringRate(int32_t hz)
+    {
+        core->getRenderer()->setAutoExposureMeteringRate(hz);
     }
 
     int32_t CelestiaAppCore::ToneMapping()

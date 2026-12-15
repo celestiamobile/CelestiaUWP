@@ -229,7 +229,7 @@ namespace winrt::CelestiaWinUI::implementation
         for (int32_t size : { 0, 1024, 2048, 4096, 8192 })
             shadowMapSizeOptions.Append(OptionPair(size, shadowMapSizeFormatter.FormatInt(size)));
 
-        AppSettingsBooleanItem srgbRenderingItem(LocalizationHelper::Localize(L"sRGB Rendering (Experimental)", L""), appSettings, AppSettingBooleanEntry::EnableSRGBRendering, localSettings);
+        AppSettingsBooleanItem srgbRenderingItem(LocalizationHelper::Localize(L"sRGB Rendering", L""), appSettings, AppSettingBooleanEntry::EnableSRGBRendering, localSettings);
         AppCoreInt32Item toneMappingItem(LocalizationHelper::Localize(L"Tone Mapping", L""), appCore, renderer, CelestiaComponent::CelestiaSettingInt32Entry::ToneMapping, single_threaded_vector<OptionPair>
         ({
             OptionPair(0, LocalizationHelper::Localize(L"Off", L"Tone mapping mode")),
@@ -239,15 +239,38 @@ namespace winrt::CelestiaWinUI::implementation
         }), localSettings);
         AppCoreSingleItem exposureItem(LocalizationHelper::Localize(L"Exposure", L"Output rendering setting"), appCore, renderer, CelestiaComponent::CelestiaSettingSingleEntry::Exposure, 0.01f, 100.0f, 0.01f, localSettings, L"", true);
 
-        BindVisibility(toneMappingItem, [appSettings]
+        SettingHeaderItem cameraExposureHeader(LocalizationHelper::Localize(L"Camera Exposure (Experimental)", L"Output rendering settings"));
+        AppCoreInt32Item exposureModeItem(LocalizationHelper::Localize(L"Exposure Mode", L"Camera exposure setting"), appCore, renderer, CelestiaComponent::CelestiaSettingInt32Entry::ExposureMode, single_threaded_vector<OptionPair>
+        ({
+            OptionPair(0, LocalizationHelper::Localize(L"Legacy", L"Exposure mode")),
+            OptionPair(1, LocalizationHelper::Localize(L"Manual", L"Exposure mode")),
+            OptionPair(2, LocalizationHelper::Localize(L"Auto", L"Exposure mode")),
+        }), localSettings);
+        AppCoreSingleItem cameraExposureItem(LocalizationHelper::Localize(L"Camera Exposure (EV)", L"Camera exposure setting"), appCore, renderer, CelestiaComponent::CelestiaSettingSingleEntry::CameraExposureEV, -40.0f, 40.0f, 0.5f, localSettings,
+            LocalizationHelper::Localize(L"Set exposure for the entire scene. Each increase of 1 EV doubles the exposure.", L"Manual exposure description"));
+        AppCoreSingleItem compensationItem(LocalizationHelper::Localize(L"Exposure Compensation (EV)", L"Camera exposure setting"), appCore, renderer, CelestiaComponent::CelestiaSettingSingleEntry::AutoExposureCompensation, -6.0f, 6.0f, 0.25f, localSettings,
+            LocalizationHelper::Localize(L"Use positive values to brighten the automatic exposure or negative values to darken it.", L"Exposure compensation description"));
+        AppCoreInt32SliderItem meteringRateItem(LocalizationHelper::Localize(L"Metering Rate (Hz)", L"Camera exposure setting"), appCore, renderer, CelestiaComponent::CelestiaSettingInt32Entry::AutoExposureMeteringRate, 1, 30, 1, localSettings,
+            LocalizationHelper::Localize(L"How often to measure scene brightness. Higher rates detect changes sooner but use more GPU power.", L"Metering rate description"));
+        auto srgbEnabled = [appSettings] { return appSettings.EnableSRGBRendering(); };
+        auto exposureModeIs = [weakMode = make_weak(exposureModeItem), srgbEnabled](int32_t mode)
             {
-                return appSettings.EnableSRGBRendering();
-            }, srgbRenderingItem);
+                if (!srgbEnabled())
+                    return mode == 0;
+                auto item = weakMode.get();
+                return item && item.Value() == mode;
+            };
+        BindVisibility(cameraExposureHeader, srgbEnabled, srgbRenderingItem);
+        BindVisibility(exposureModeItem, srgbEnabled, srgbRenderingItem);
+        BindVisibility(cameraExposureItem, [exposureModeIs] { return exposureModeIs(1); }, srgbRenderingItem, exposureModeItem);
+        BindVisibility(compensationItem, [exposureModeIs] { return exposureModeIs(2); }, srgbRenderingItem, exposureModeItem);
+        BindVisibility(meteringRateItem, [exposureModeIs] { return exposureModeIs(2); }, srgbRenderingItem, exposureModeItem);
+        BindVisibility(toneMappingItem, srgbEnabled, srgbRenderingItem);
         auto weakToneMappingItem = make_weak(toneMappingItem);
-        BindVisibility(exposureItem, [appSettings, weakToneMappingItem]
+        BindVisibility(exposureItem, [srgbEnabled, weakToneMappingItem]
             {
                 auto strongToneMappingItem = weakToneMappingItem.get();
-                return appSettings.EnableSRGBRendering() && strongToneMappingItem && strongToneMappingItem.Value() > 0;
+                return srgbEnabled() && strongToneMappingItem && strongToneMappingItem.Value() > 0;
             }, srgbRenderingItem, toneMappingItem);
 
         AppCoreInt32Item starStyleItem(LocalizationHelper::Localize(L"Star Style", L""), appCore, renderer, CelestiaComponent::CelestiaSettingInt32Entry::StarStyle, single_threaded_vector<OptionPair>
@@ -273,7 +296,10 @@ namespace winrt::CelestiaWinUI::implementation
         BindVisibility(starOptimizationItem, isPointSpreadFunction, starStyleItem);
         BindVisibility(starMaxIrradianceItem, isPointSpreadFunction, starStyleItem);
         BindVisibility(starDimClipFactorItem, isPointSpreadFunction, starStyleItem);
-        BindVisibility(starExposureItem, isPointSpreadFunction, starStyleItem);
+        BindVisibility(starExposureItem, [isPointSpreadFunction, exposureModeIs]
+            {
+                return isPointSpreadFunction() && exposureModeIs(0);
+            }, starStyleItem, srgbRenderingItem, exposureModeItem);
 
         auto qualitySettingItemGroupItems = single_threaded_observable_vector<IInspectable>();
         qualitySettingItemGroupItems.ReplaceAll(std::vector<IInspectable>
@@ -339,6 +365,12 @@ namespace winrt::CelestiaWinUI::implementation
             srgbRenderingItem,
             toneMappingItem,
             exposureItem,
+
+            cameraExposureHeader,
+            exposureModeItem,
+            cameraExposureItem,
+            compensationItem,
+            meteringRateItem,
         };
 
         if (maximumDisplayFrequency && displayInformation != nullptr && displayInformation.MaximumSwapInterval() > 1)

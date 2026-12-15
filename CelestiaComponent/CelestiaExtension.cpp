@@ -73,7 +73,7 @@ namespace winrt::CelestiaComponent::implementation
         static const std::unordered_map<winrt::hstring, Entry> entries = []
             {
                 std::unordered_map<winrt::hstring, Entry> result;
-                for (auto value = static_cast<int>(Entry::Resolution); value <= static_cast<int>(Entry::ScriptRunMode); ++value)
+                for (auto value = static_cast<int>(Entry::Resolution); value <= static_cast<int>(Entry::AutoExposureMeteringRate); ++value)
                 {
                     auto entry = static_cast<Entry>(value);
                     auto entryName = GetNameByInt32Entry(entry);
@@ -93,7 +93,7 @@ namespace winrt::CelestiaComponent::implementation
         static const std::unordered_map<winrt::hstring, Entry> entries = []
             {
                 std::unordered_map<winrt::hstring, Entry> result;
-                for (auto value = static_cast<int>(Entry::AmbientLightLevel); value <= static_cast<int>(Entry::Exposure); ++value)
+                for (auto value = static_cast<int>(Entry::AmbientLightLevel); value <= static_cast<int>(Entry::AutoExposureCompensation); ++value)
                 {
                     auto entry = static_cast<Entry>(value);
                     auto entryName = GetNameBySingleEntry(entry);
@@ -395,6 +395,10 @@ namespace winrt::CelestiaComponent::implementation
             return L"StarColors";
         case CelestiaComponent::CelestiaSettingInt32Entry::ToneMapping:
             return L"ToneMapping";
+        case CelestiaComponent::CelestiaSettingInt32Entry::ExposureMode:
+            return L"ExposureMode";
+        case CelestiaComponent::CelestiaSettingInt32Entry::AutoExposureMeteringRate:
+            return L"AutoExposureMeteringRate";
         case CelestiaComponent::CelestiaSettingInt32Entry::AtmosphereSegmentCount:
             return L"AtmosphereSegmentCount";
         case CelestiaComponent::CelestiaSettingInt32Entry::CloudSegmentCount:
@@ -433,6 +437,10 @@ namespace winrt::CelestiaComponent::implementation
             return L"StarExposure";
         case CelestiaComponent::CelestiaSettingSingleEntry::Exposure:
             return L"Exposure";
+        case CelestiaComponent::CelestiaSettingSingleEntry::CameraExposureEV:
+            return L"CameraExposureEV";
+        case CelestiaComponent::CelestiaSettingSingleEntry::AutoExposureCompensation:
+            return L"AutoExposureCompensation";
         default:
             break;
         }
@@ -863,6 +871,12 @@ namespace winrt::CelestiaComponent::implementation
         case CelestiaComponent::CelestiaSettingInt32Entry::ToneMapping:
             appCore.ToneMapping(value);
             break;
+        case CelestiaComponent::CelestiaSettingInt32Entry::ExposureMode:
+            appCore.ExposureMode(value);
+            break;
+        case CelestiaComponent::CelestiaSettingInt32Entry::AutoExposureMeteringRate:
+            appCore.AutoExposureMeteringRate(value);
+            break;
         case CelestiaComponent::CelestiaSettingInt32Entry::AtmosphereSegmentCount:
             appCore.AtmosphereSegmentCount(value);
             break;
@@ -913,6 +927,12 @@ namespace winrt::CelestiaComponent::implementation
             break;
         case CelestiaComponent::CelestiaSettingSingleEntry::Exposure:
             appCore.Exposure(value);
+            break;
+        case CelestiaComponent::CelestiaSettingSingleEntry::CameraExposureEV:
+            appCore.CameraExposureEV(value);
+            break;
+        case CelestiaComponent::CelestiaSettingSingleEntry::AutoExposureCompensation:
+            appCore.AutoExposureCompensation(value);
             break;
         default:
             break;
@@ -1207,6 +1227,10 @@ namespace winrt::CelestiaComponent::implementation
             return appCore.StarColors();
         case CelestiaComponent::CelestiaSettingInt32Entry::ToneMapping:
             return appCore.ToneMapping();
+        case CelestiaComponent::CelestiaSettingInt32Entry::ExposureMode:
+            return appCore.ExposureMode();
+        case CelestiaComponent::CelestiaSettingInt32Entry::AutoExposureMeteringRate:
+            return appCore.AutoExposureMeteringRate();
         case CelestiaComponent::CelestiaSettingInt32Entry::AtmosphereSegmentCount:
             return appCore.AtmosphereSegmentCount();
         case CelestiaComponent::CelestiaSettingInt32Entry::CloudSegmentCount:
@@ -1245,6 +1269,10 @@ namespace winrt::CelestiaComponent::implementation
             return appCore.StarExposure();
         case CelestiaComponent::CelestiaSettingSingleEntry::Exposure:
             return appCore.Exposure();
+        case CelestiaComponent::CelestiaSettingSingleEntry::CameraExposureEV:
+            return appCore.CameraExposureEV();
+        case CelestiaComponent::CelestiaSettingSingleEntry::AutoExposureCompensation:
+            return appCore.AutoExposureCompensation();
         default:
             break;
         }

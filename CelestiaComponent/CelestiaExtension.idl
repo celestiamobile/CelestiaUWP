@@ -181,6 +181,8 @@ namespace CelestiaComponent
         AtmosphereSegmentCount,
         CloudSegmentCount,
         ScriptRunMode,
+        ExposureMode,
+        AutoExposureMeteringRate,
     };
 
     enum CelestiaSettingSingleEntry
@@ -198,6 +200,8 @@ namespace CelestiaComponent
         StarDimClipFactor,
         StarExposure,
         Exposure,
+        CameraExposureEV,
+        AutoExposureCompensation,
     };
 
     [default_interface]

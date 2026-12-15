@@ -174,6 +174,14 @@ namespace winrt::CelestiaComponent::implementation
         void ShowSmoothLines(bool showSmoothLines);
         int32_t ToneMapping();
         void ToneMapping(int32_t toneMapping);
+        int32_t ExposureMode();
+        void ExposureMode(int32_t mode);
+        float CameraExposureEV();
+        void CameraExposureEV(float ev);
+        float AutoExposureCompensation();
+        void AutoExposureCompensation(float ev);
+        int32_t AutoExposureMeteringRate();
+        void AutoExposureMeteringRate(int32_t hz);
         bool TransparentBackground();
         void TransparentBackground(bool enabled);
         bool SceneMSAA();
