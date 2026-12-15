@@ -1017,6 +1017,9 @@
     <ClInclude Include="..\..\Celestia\src\celengine\rendcontext.h">
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celengine\radiometry.h">
+      <Filter>Celestia\celengine</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\render.h">
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
