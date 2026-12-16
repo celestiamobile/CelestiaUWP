@@ -239,6 +239,7 @@ namespace CelestiaComponent
         Boolean ShowPartialTrajectories;
         Boolean ShowSmoothLines;
         Int32 ToneMapping;
+        Single BloomStrength;
         Int32 ExposureMode;
         Single CameraExposureEV;
         Single AutoExposureCompensation;

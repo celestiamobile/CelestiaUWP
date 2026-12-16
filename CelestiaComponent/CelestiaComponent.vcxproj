@@ -314,6 +314,7 @@
     <ClInclude Include="..\..\Celestia\src\celengine\atmosphere.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\autoexposure.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\axisarrow.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\bloom.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\body.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\boundaries.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\category.h" />
@@ -391,6 +392,11 @@
     <ClInclude Include="..\..\Celestia\src\celengine\staroctree.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\stellarclass.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\surface.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\terrain.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\terrainlod.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\terrainrenderer.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\terrainshader.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\terraintiles.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\texmanager.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\textlayout.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\texture.h" />
@@ -573,6 +579,7 @@
     <ClCompile Include="..\..\Celestia\src\celengine\atmosphere.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\autoexposure.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\axisarrow.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\bloom.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\body.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\boundaries.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\category.cpp" />
@@ -636,6 +643,10 @@
     <ClCompile Include="..\..\Celestia\src\celengine\starname.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\staroctree.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\stellarclass.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\terrain.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\terrainlod.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\terrainrenderer.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\terraintiles.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\texmanager.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\textlayout.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\texture.cpp" />

@@ -1012,6 +1012,16 @@ void CelestiaAppCore::Enable##flag(bool value) \
         core->getRenderer()->setStarExposure(starExposure);
     }
 
+    float CelestiaAppCore::BloomStrength()
+    {
+        return core->getRenderer()->getBloomStrength();
+    }
+
+    void CelestiaAppCore::BloomStrength(float strength)
+    {
+        core->getRenderer()->setBloomStrength(strength);
+    }
+
     int32_t CelestiaAppCore::ExposureMode()
     {
         return static_cast<int32_t>(core->getRenderer()->getExposureMode());

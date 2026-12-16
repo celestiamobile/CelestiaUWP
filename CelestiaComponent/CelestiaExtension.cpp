@@ -93,7 +93,7 @@ namespace winrt::CelestiaComponent::implementation
         static const std::unordered_map<winrt::hstring, Entry> entries = []
             {
                 std::unordered_map<winrt::hstring, Entry> result;
-                for (auto value = static_cast<int>(Entry::AmbientLightLevel); value <= static_cast<int>(Entry::AutoExposureCompensation); ++value)
+                for (auto value = static_cast<int>(Entry::AmbientLightLevel); value <= static_cast<int>(Entry::BloomStrength); ++value)
                 {
                     auto entry = static_cast<Entry>(value);
                     auto entryName = GetNameBySingleEntry(entry);
@@ -441,6 +441,8 @@ namespace winrt::CelestiaComponent::implementation
             return L"CameraExposureEV";
         case CelestiaComponent::CelestiaSettingSingleEntry::AutoExposureCompensation:
             return L"AutoExposureCompensation";
+        case CelestiaComponent::CelestiaSettingSingleEntry::BloomStrength:
+            return L"BloomStrength";
         default:
             break;
         }
@@ -934,6 +936,9 @@ namespace winrt::CelestiaComponent::implementation
         case CelestiaComponent::CelestiaSettingSingleEntry::AutoExposureCompensation:
             appCore.AutoExposureCompensation(value);
             break;
+        case CelestiaComponent::CelestiaSettingSingleEntry::BloomStrength:
+            appCore.BloomStrength(value);
+            break;
         default:
             break;
         }
@@ -1273,6 +1278,8 @@ namespace winrt::CelestiaComponent::implementation
             return appCore.CameraExposureEV();
         case CelestiaComponent::CelestiaSettingSingleEntry::AutoExposureCompensation:
             return appCore.AutoExposureCompensation();
+        case CelestiaComponent::CelestiaSettingSingleEntry::BloomStrength:
+            return appCore.BloomStrength();
         default:
             break;
         }

@@ -239,6 +239,8 @@ namespace winrt::CelestiaWinUI::implementation
         }), localSettings);
         AppCoreSingleItem exposureItem(LocalizationHelper::Localize(L"Exposure", L"Output rendering setting"), appCore, renderer, CelestiaComponent::CelestiaSettingSingleEntry::Exposure, 0.01f, 100.0f, 0.01f, localSettings, L"", true);
 
+        AppCoreSingleItem bloomStrengthItem(LocalizationHelper::Localize(L"Bloom Strength", L"Output rendering setting"), appCore, renderer, CelestiaComponent::CelestiaSettingSingleEntry::BloomStrength, 0.0f, 1.0f, 0.05f, localSettings,
+            LocalizationHelper::Localize(L"Adds a glow around bright objects. Set to 0 to turn it off or 1 to show only the glow.", L"Bloom strength description"));
         SettingHeaderItem cameraExposureHeader(LocalizationHelper::Localize(L"Camera Exposure (Experimental)", L"Output rendering settings"));
         AppCoreInt32Item exposureModeItem(LocalizationHelper::Localize(L"Exposure Mode", L"Camera exposure setting"), appCore, renderer, CelestiaComponent::CelestiaSettingInt32Entry::ExposureMode, single_threaded_vector<OptionPair>
         ({
@@ -266,6 +268,7 @@ namespace winrt::CelestiaWinUI::implementation
         BindVisibility(compensationItem, [exposureModeIs] { return exposureModeIs(2); }, srgbRenderingItem, exposureModeItem);
         BindVisibility(meteringRateItem, [exposureModeIs] { return exposureModeIs(2); }, srgbRenderingItem, exposureModeItem);
         BindVisibility(toneMappingItem, srgbEnabled, srgbRenderingItem);
+        BindVisibility(bloomStrengthItem, srgbEnabled, srgbRenderingItem);
         auto weakToneMappingItem = make_weak(toneMappingItem);
         BindVisibility(exposureItem, [srgbEnabled, weakToneMappingItem]
             {
@@ -365,6 +368,7 @@ namespace winrt::CelestiaWinUI::implementation
             srgbRenderingItem,
             toneMappingItem,
             exposureItem,
+            bloomStrengthItem,
 
             cameraExposureHeader,
             exposureModeItem,
