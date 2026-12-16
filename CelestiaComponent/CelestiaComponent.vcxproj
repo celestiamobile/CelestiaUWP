@@ -348,6 +348,7 @@
     <ClInclude Include="..\..\Celestia\src\celengine\marker.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\meshmanager.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\modelgeometry.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\multiscattering.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\name.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\nebula.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\objectrenderer.h" />
@@ -376,6 +377,7 @@
     <ClInclude Include="..\..\Celestia\src\celengine\renderlistentry.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\resourcesystem.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\rotationmanager.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\scatteringcache.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\selection.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\shadermanager.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\shared.h" />
@@ -611,6 +613,7 @@
     <ClCompile Include="..\..\Celestia\src\celengine\marker.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\meshmanager.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\modelgeometry.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\multiscattering.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\name.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\nebula.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\observer.cpp" />
@@ -630,6 +633,7 @@
     <ClCompile Include="..\..\Celestia\src\celengine\rendercolors.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\renderglsl.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\rotationmanager.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\scatteringcache.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\selection.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\shadermanager.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\simulation.cpp" />
