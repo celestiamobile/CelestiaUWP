@@ -335,6 +335,9 @@
     <ClInclude Include="..\..\Celestia\src\celengine\frametree.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\galaxy.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\galaxyform.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\galaxylight.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\galaxymodel.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\galaxyphotometry.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\geometry.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\geometrytraits.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\globular.h" />
@@ -486,6 +489,7 @@
     <ClInclude Include="..\..\Celestia\src\celrender\cometrenderer.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\eclipticlinerenderer.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\galaxyrenderer.h" />
+    <ClInclude Include="..\..\Celestia\src\celrender\galaxyvolumerenderer.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\globularrenderer.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\gl\binder.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\gl\buffer.h" />
@@ -602,6 +606,10 @@
     <ClCompile Include="..\..\Celestia\src\celengine\frametree.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\galaxy.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\galaxyform.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\galaxyirregular.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\galaxylight.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\galaxymodel.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\galaxyphotometry.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\geometry.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\glmarker.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\globular.cpp" />
@@ -722,6 +730,7 @@
     <ClCompile Include="..\..\Celestia\src\celrender\cometrenderer.cpp" />
     <ClCompile Include="..\..\Celestia\src\celrender\eclipticlinerenderer.cpp" />
     <ClCompile Include="..\..\Celestia\src\celrender\galaxyrenderer.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celrender\galaxyvolumerenderer.cpp" />
     <ClCompile Include="..\..\Celestia\src\celrender\globularrenderer.cpp" />
     <ClCompile Include="..\..\Celestia\src\celrender\gl\binder.cpp" />
     <ClCompile Include="..\..\Celestia\src\celrender\gl\buffer.cpp" />
