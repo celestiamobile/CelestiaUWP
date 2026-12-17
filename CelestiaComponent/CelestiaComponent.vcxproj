@@ -132,35 +132,35 @@
   <PropertyGroup />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <GenerateManifest>false</GenerateManifest>
-    <IncludePath>$(ProjectDir);$(ProjectDir)..\..\Celestia\src;$(ProjectDir)$(GeneratedFilesDir);$(IncludePath)</IncludePath>
+    <IncludePath>$(ProjectDir);$(ProjectDir)..\..\Celestia\src;$(ProjectDir)..\..\Celestia\thirdparty\cgltf;$(ProjectDir)$(GeneratedFilesDir);$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <GenerateManifest>false</GenerateManifest>
-    <IncludePath>$(ProjectDir);$(ProjectDir)..\..\Celestia\src;$(ProjectDir)$(GeneratedFilesDir);$(IncludePath)</IncludePath>
+    <IncludePath>$(ProjectDir);$(ProjectDir)..\..\Celestia\src;$(ProjectDir)..\..\Celestia\thirdparty\cgltf;$(ProjectDir)$(GeneratedFilesDir);$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM'">
     <GenerateManifest>false</GenerateManifest>
-    <IncludePath>$(ProjectDir);$(ProjectDir)..\..\Celestia\src;$(ProjectDir)$(GeneratedFilesDir);$(IncludePath)</IncludePath>
+    <IncludePath>$(ProjectDir);$(ProjectDir)..\..\Celestia\src;$(ProjectDir)..\..\Celestia\thirdparty\cgltf;$(ProjectDir)$(GeneratedFilesDir);$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM'">
     <GenerateManifest>false</GenerateManifest>
-    <IncludePath>$(ProjectDir);$(ProjectDir)..\..\Celestia\src;$(ProjectDir)$(GeneratedFilesDir);$(IncludePath)</IncludePath>
+    <IncludePath>$(ProjectDir);$(ProjectDir)..\..\Celestia\src;$(ProjectDir)..\..\Celestia\thirdparty\cgltf;$(ProjectDir)$(GeneratedFilesDir);$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">
     <GenerateManifest>false</GenerateManifest>
-    <IncludePath>$(ProjectDir);$(ProjectDir)..\..\Celestia\src;$(ProjectDir)$(GeneratedFilesDir);$(IncludePath)</IncludePath>
+    <IncludePath>$(ProjectDir);$(ProjectDir)..\..\Celestia\src;$(ProjectDir)..\..\Celestia\thirdparty\cgltf;$(ProjectDir)$(GeneratedFilesDir);$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">
     <GenerateManifest>false</GenerateManifest>
-    <IncludePath>$(ProjectDir);$(ProjectDir)..\..\Celestia\src;$(ProjectDir)$(GeneratedFilesDir);$(IncludePath)</IncludePath>
+    <IncludePath>$(ProjectDir);$(ProjectDir)..\..\Celestia\src;$(ProjectDir)..\..\Celestia\thirdparty\cgltf;$(ProjectDir)$(GeneratedFilesDir);$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <GenerateManifest>false</GenerateManifest>
-    <IncludePath>$(ProjectDir);$(ProjectDir)..\..\Celestia\src;$(ProjectDir)$(GeneratedFilesDir);$(IncludePath)</IncludePath>
+    <IncludePath>$(ProjectDir);$(ProjectDir)..\..\Celestia\src;$(ProjectDir)..\..\Celestia\thirdparty\cgltf;$(ProjectDir)$(GeneratedFilesDir);$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <GenerateManifest>false</GenerateManifest>
-    <IncludePath>$(ProjectDir);$(ProjectDir)..\..\Celestia\src;$(ProjectDir)$(GeneratedFilesDir);$(IncludePath)</IncludePath>
+    <IncludePath>$(ProjectDir);$(ProjectDir)..\..\Celestia\src;$(ProjectDir)..\..\Celestia\thirdparty\cgltf;$(ProjectDir)$(GeneratedFilesDir);$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
@@ -338,6 +338,13 @@
     <ClInclude Include="..\..\Celestia\src\celengine\galaxylight.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\galaxymodel.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\galaxyphotometry.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\gltf.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\gltfaccessor.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\gltfanimation.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\gltfdraworder.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\gltfmaterial.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\gltfshader.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\gltftexture.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\geometry.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\geometrytraits.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\globular.h" />
@@ -483,6 +490,7 @@
     <ClInclude Include="..\..\Celestia\src\celmodel\mesh.h" />
     <ClInclude Include="..\..\Celestia\src\celmodel\model.h" />
     <ClInclude Include="..\..\Celestia\src\celmodel\modelfile.h" />
+    <ClInclude Include="..\..\Celestia\src\celmodel\pbr.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\asterismrenderer.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\atmosphererenderer.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\boundariesrenderer.h" />
@@ -610,6 +618,11 @@
     <ClCompile Include="..\..\Celestia\src\celengine\galaxylight.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\galaxymodel.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\galaxyphotometry.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\cgltf.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\gltf.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\gltfanimation.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\gltfmaterial.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\gltftexture.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\geometry.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\glmarker.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\globular.cpp" />

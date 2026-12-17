@@ -141,6 +141,9 @@ jobs:
           cd ../CelestiaLocalization
           git checkout origin/${{ github.event.pull_request.base.ref }}
 
+      - name: Checkout cgltf
+        run: git -C Celestia submodule update --init -- thirdparty/cgltf
+
       - name: Sync Localization Strings
         shell: pwsh
         run: Copy-Item -Path "${{ github.workspace }}\CelestiaLocalization\windows\*" -Destination "${{ github.workspace }}\CelestiaUWP\CelestiaWinUI\Strings" -Recurse -Force
@@ -358,6 +361,9 @@ jobs:
           git checkout origin/${{ github.event.pull_request.base.ref }}
           cd ../CelestiaLocalization
           git checkout origin/${{ github.event.pull_request.base.ref }}
+
+      - name: Checkout cgltf
+        run: git -C Celestia submodule update --init -- thirdparty/cgltf
 
       - name: Sync Localization Strings
         shell: pwsh
