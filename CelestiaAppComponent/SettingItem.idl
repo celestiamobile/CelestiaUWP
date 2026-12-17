@@ -46,6 +46,7 @@ namespace CelestiaAppComponent
     unsealed runtimeclass SettingDoubleItem : SettingBaseItem
     {
         Double Value;
+        String FormatValue(Double position);
         Double MinValue{ get; };
         Double MaxValue{ get; };
         Double Step{ get; };

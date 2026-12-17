@@ -229,7 +229,6 @@ namespace winrt::CelestiaWinUI::implementation
         for (int32_t size : { 0, 1024, 2048, 4096, 8192 })
             shadowMapSizeOptions.Append(OptionPair(size, shadowMapSizeFormatter.FormatInt(size)));
 
-        AppSettingsBooleanItem srgbRenderingItem(LocalizationHelper::Localize(L"sRGB Rendering", L""), appSettings, AppSettingBooleanEntry::EnableSRGBRendering, localSettings);
         AppCoreInt32Item toneMappingItem(LocalizationHelper::Localize(L"Tone Mapping", L""), appCore, renderer, CelestiaComponent::CelestiaSettingInt32Entry::ToneMapping, single_threaded_vector<OptionPair>
         ({
             OptionPair(0, LocalizationHelper::Localize(L"Off", L"Tone mapping mode")),
@@ -254,27 +253,20 @@ namespace winrt::CelestiaWinUI::implementation
             LocalizationHelper::Localize(L"Use positive values to brighten the automatic exposure or negative values to darken it.", L"Exposure compensation description"));
         AppCoreInt32SliderItem meteringRateItem(LocalizationHelper::Localize(L"Metering Rate (Hz)", L"Camera exposure setting"), appCore, renderer, CelestiaComponent::CelestiaSettingInt32Entry::AutoExposureMeteringRate, 1, 30, 1, localSettings,
             LocalizationHelper::Localize(L"How often to measure scene brightness. Higher rates detect changes sooner but use more GPU power.", L"Metering rate description"));
-        auto srgbEnabled = [appSettings] { return appSettings.EnableSRGBRendering(); };
-        auto exposureModeIs = [weakMode = make_weak(exposureModeItem), srgbEnabled](int32_t mode)
+        auto exposureModeIs = [weakMode = make_weak(exposureModeItem)](int32_t mode)
             {
-                if (!srgbEnabled())
-                    return mode == 0;
                 auto item = weakMode.get();
                 return item && item.Value() == mode;
             };
-        BindVisibility(cameraExposureHeader, srgbEnabled, srgbRenderingItem);
-        BindVisibility(exposureModeItem, srgbEnabled, srgbRenderingItem);
-        BindVisibility(cameraExposureItem, [exposureModeIs] { return exposureModeIs(1); }, srgbRenderingItem, exposureModeItem);
-        BindVisibility(compensationItem, [exposureModeIs] { return exposureModeIs(2); }, srgbRenderingItem, exposureModeItem);
-        BindVisibility(meteringRateItem, [exposureModeIs] { return exposureModeIs(2); }, srgbRenderingItem, exposureModeItem);
-        BindVisibility(toneMappingItem, srgbEnabled, srgbRenderingItem);
-        BindVisibility(bloomStrengthItem, srgbEnabled, srgbRenderingItem);
+        BindVisibility(cameraExposureItem, [exposureModeIs] { return exposureModeIs(1); }, exposureModeItem);
+        BindVisibility(compensationItem, [exposureModeIs] { return exposureModeIs(2); }, exposureModeItem);
+        BindVisibility(meteringRateItem, [exposureModeIs] { return exposureModeIs(2); }, exposureModeItem);
         auto weakToneMappingItem = make_weak(toneMappingItem);
-        BindVisibility(exposureItem, [srgbEnabled, weakToneMappingItem]
+        BindVisibility(exposureItem, [weakToneMappingItem]
             {
                 auto strongToneMappingItem = weakToneMappingItem.get();
-                return srgbEnabled() && strongToneMappingItem && strongToneMappingItem.Value() > 0;
-            }, srgbRenderingItem, toneMappingItem);
+                return strongToneMappingItem && strongToneMappingItem.Value() > 0;
+            }, toneMappingItem);
 
         AppCoreInt32Item starStyleItem(LocalizationHelper::Localize(L"Star Style", L""), appCore, renderer, CelestiaComponent::CelestiaSettingInt32Entry::StarStyle, single_threaded_vector<OptionPair>
         ({
@@ -302,7 +294,7 @@ namespace winrt::CelestiaWinUI::implementation
         BindVisibility(starExposureItem, [isPointSpreadFunction, exposureModeIs]
             {
                 return isPointSpreadFunction() && exposureModeIs(0);
-            }, starStyleItem, srgbRenderingItem, exposureModeItem);
+            }, starStyleItem, exposureModeItem);
 
         auto qualitySettingItemGroupItems = single_threaded_observable_vector<IInspectable>();
         qualitySettingItemGroupItems.ReplaceAll(std::vector<IInspectable>
@@ -363,11 +355,11 @@ namespace winrt::CelestiaWinUI::implementation
             AppCoreSingleItem(LocalizationHelper::Localize(L"Galaxy Brightness", L"Render parameter"), appCore, renderer, CelestiaComponent::CelestiaSettingSingleEntry::GalaxyBrightness, 0.0f, 1.0f, 0.01f, localSettings),
             AppCoreBooleanItem(LocalizationHelper::Localize(L"Smooth Lines", L"Smooth lines for rendering"), appCore, renderer, CelestiaComponent::CelestiaSettingBooleanEntry::ShowSmoothLines, localSettings),
 
-            SettingHeaderItem(LocalizationHelper::Localize(L"Output", L"Output rendering settings")),
-            CelestiaWinUI::SettingInfoItem(LocalizationHelper::Localize(L"Changes to sRGB rendering take effect after a restart.", L"Output rendering settings footnote")),
-            srgbRenderingItem,
+            SettingHeaderItem(LocalizationHelper::Localize(L"Tone Mapping", L"Tone mapping setting")),
             toneMappingItem,
             exposureItem,
+
+            SettingHeaderItem(LocalizationHelper::Localize(L"Bloom Strength", L"Output rendering setting")),
             bloomStrengthItem,
 
             cameraExposureHeader,

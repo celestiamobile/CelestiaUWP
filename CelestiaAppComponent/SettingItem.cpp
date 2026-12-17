@@ -378,6 +378,16 @@ namespace winrt::CelestiaAppComponent::implementation
         RaisePropertyChanged(L"Value");
     }
 
+    hstring SettingDoubleItem::FormatValue(double position)
+    {
+        if (auto converter = ThumbToolTipValueConverter())
+            return unbox_value<hstring>(converter.Convert(box_value(position), {}, nullptr, L""));
+
+        Windows::Globalization::NumberFormatting::DecimalFormatter formatter;
+        formatter.FractionDigits(0);
+        return formatter.FormatDouble(std::round(position * 100.0) / 100.0);
+    }
+
     hstring AppCoreInt32SliderItem::Title()
     {
         return title;

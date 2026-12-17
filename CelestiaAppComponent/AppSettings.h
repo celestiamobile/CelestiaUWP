@@ -27,9 +27,6 @@ namespace winrt::CelestiaAppComponent::implementation
         bool EnablePresentationMSAA();
         void EnablePresentationMSAA(bool);
 
-        bool EnableSRGBRendering();
-        void EnableSRGBRendering(bool);
-
         bool IgnoreXboxWelcomeMessage();
         void IgnoreXboxWelcomeMessage(bool);
 
@@ -135,7 +132,6 @@ namespace winrt::CelestiaAppComponent::implementation
         bool useFullDPI{ true };
         bool enableMSAA{ false };
         bool enablePresentationMSAA{ false };
-        bool enableSRGBRendering{ false };
         bool ignoreXboxWelcomeMessage{ false };
         bool onboardMessageDisplayed{ false };
         bool hideCursorDuringDragging{ true };

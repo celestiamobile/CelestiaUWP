@@ -51,27 +51,26 @@
         </DataTemplate>
 
         <DataTemplate x:Key="SliderItemTemplate" x:DataType="app:SettingDoubleItem">
-            <Grid ColumnSpacing="24">
+            <StackPanel Spacing="2">
+                <Grid ColumnSpacing="24">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center" Spacing="2">
-                        <TextBlock Style="{StaticResource SettingTitleStyle}" Text="{x:Bind Title, Mode=OneTime}"/>
-                        <TextBlock Style="{StaticResource SettingDescriptionStyle}" Text="{x:Bind Note, Mode=OneTime}" Visibility="{x:Bind NoteVisibility, Mode=OneTime}"/>
-                    </StackPanel>
-                    <Slider
-                        Grid.Column="1"
-                        Width="240"
-                        Margin="-8,0"
-                        VerticalAlignment="Center"
-                        Minimum="{x:Bind MinValue}"
-                        Maximum="{x:Bind MaxValue}"
-                        StepFrequency="{x:Bind Step}"
-                        Value="{x:Bind Value, Mode=TwoWay}"
-                        AutomationProperties.Name="{x:Bind Title, Mode=OneTime}"
-                        ThumbToolTipValueConverter="{x:Bind ThumbToolTipValueConverter, Mode=OneTime}"/>
-            </Grid>
+                    <TextBlock Style="{StaticResource SettingTitleStyle}" Text="{x:Bind Title, Mode=OneTime}"/>
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind FormatValue(Value), Mode=OneWay}"/>
+                </Grid>
+                <Slider
+                    Margin="-8,0"
+                    HorizontalAlignment="Stretch"
+                    Minimum="{x:Bind MinValue}"
+                    Maximum="{x:Bind MaxValue}"
+                    StepFrequency="{x:Bind Step}"
+                    Value="{x:Bind Value, Mode=TwoWay}"
+                    AutomationProperties.Name="{x:Bind Title, Mode=OneTime}"
+                    ThumbToolTipValueConverter="{x:Bind ThumbToolTipValueConverter, Mode=OneTime}"/>
+                <TextBlock Style="{StaticResource SettingDescriptionStyle}" Text="{x:Bind Note, Mode=OneTime}" Visibility="{x:Bind NoteVisibility, Mode=OneTime}"/>
+            </StackPanel>
         </DataTemplate>
 
         <DataTemplate x:Key="SelectionItemTemplate" x:DataType="app:SettingInt32Item">

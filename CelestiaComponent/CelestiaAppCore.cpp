@@ -221,10 +221,10 @@ namespace winrt::CelestiaComponent::implementation
         return core->initSimulation(config, extraPaths, hookPaths, &watcher);
     }
 
-    bool CelestiaAppCore::StartRenderer(bool srgbRendering, int32_t shadowMapSize, int32_t samples, bool systemFonts)
+    bool CelestiaAppCore::StartRenderer(int32_t shadowMapSize, int32_t samples, bool systemFonts)
     {
         core->setFontProvider(systemFonts ? CreateSystemFontProvider() : nullptr);
-        bool success = core->initRenderer(celestia::engine::TextureResolution::medres, srgbRendering,
+        bool success = core->initRenderer(celestia::engine::TextureResolution::medres, true,
                                          samples > 1 ? static_cast<unsigned int>(samples) : 1u);
 
         // start with default values
@@ -1094,7 +1094,7 @@ void CelestiaAppCore::Enable##flag(bool value) \
 
     void CelestiaAppCore::ExposureMode(int32_t mode)
     {
-        core->getRenderer()->setExposureMode(celestia::gl::sRGBRendering ? static_cast<::ExposureMode>(mode) : ::ExposureMode::Legacy);
+        core->getRenderer()->setExposureMode(static_cast<::ExposureMode>(mode));
     }
 
     float CelestiaAppCore::CameraExposureEV()

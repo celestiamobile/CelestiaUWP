@@ -71,7 +71,7 @@ namespace winrt::CelestiaComponent::implementation
 
         bool StartSimulation(hstring const& configFileName, array_view<hstring const> extraDirectories, CelestiaComponent::CelestiaLoadCallback const &callback);
         bool StartSimulation(hstring const& configFileName, array_view<hstring const> extraDirectories, array_view<hstring const> luaHooks, CelestiaComponent::CelestiaLoadCallback const &callback);
-        bool StartRenderer(bool srgbRendering, int32_t shadowMapSize, int32_t samples, bool systemFonts);
+        bool StartRenderer(int32_t shadowMapSize, int32_t samples, bool systemFonts);
         void Tick();
         void Draw();
         void Resize(int32_t width, int32_t height);

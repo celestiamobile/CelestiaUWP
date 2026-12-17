@@ -13,7 +13,6 @@ namespace CelestiaAppComponent
     {
         UseFullDPI,
         EnableMSAA,
-        EnableSRGBRendering,
         IgnoreXboxWelcomeMessage,
         OnboardMessageDisplayed,
         GamepadInvertX,
@@ -65,7 +64,6 @@ namespace CelestiaAppComponent
         Boolean UseFullDPI;
         Boolean EnableMSAA;
         Boolean EnablePresentationMSAA;
-        Boolean EnableSRGBRendering;
         Boolean IgnoreXboxWelcomeMessage;
         Boolean OnboardMessageDisplayed;
         Boolean HideCursorDuringDragging;

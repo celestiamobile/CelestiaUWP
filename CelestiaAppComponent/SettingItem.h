@@ -75,6 +75,7 @@ namespace winrt::CelestiaAppComponent::implementation
     {
         virtual double Value() = 0;
         virtual void Value(double) = 0;
+        hstring FormatValue(double position);
         virtual hstring Title() = 0;
         virtual double MinValue() = 0;
         virtual double MaxValue() = 0;
