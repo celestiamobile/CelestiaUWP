@@ -123,6 +123,7 @@ namespace CelestiaComponent
     };
 
     delegate void CelestiaLoadCallback(String status);
+    delegate Windows.Foundation.IAsyncOperation<String> ScriptTextRequestHandler(String scriptPath, String title, String message, String placeholder, String initial);
 
     [default_interface]
     runtimeclass ShowContextMenuArgs
@@ -161,6 +162,7 @@ namespace CelestiaComponent
     runtimeclass CelestiaAppCore
     {
         CelestiaAppCore();
+        void SetScriptTextRequestHandler(ScriptTextRequestHandler handler);
 
         Boolean StartSimulation(String configFileName, String[] extraDirectories, CelestiaLoadCallback callback);
         Boolean StartSimulation(String configFileName, String[] extraDirectories, String[] luaHooks, CelestiaLoadCallback callback);

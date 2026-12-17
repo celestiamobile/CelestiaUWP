@@ -67,6 +67,7 @@ namespace winrt::CelestiaComponent::implementation
     struct CelestiaAppCore : CelestiaAppCoreT<CelestiaAppCore>
     {
         CelestiaAppCore();
+        void SetScriptTextRequestHandler(CelestiaComponent::ScriptTextRequestHandler const& handler);
 
         bool StartSimulation(hstring const& configFileName, array_view<hstring const> extraDirectories, CelestiaComponent::CelestiaLoadCallback const &callback);
         bool StartSimulation(hstring const& configFileName, array_view<hstring const> extraDirectories, array_view<hstring const> luaHooks, CelestiaComponent::CelestiaLoadCallback const &callback);

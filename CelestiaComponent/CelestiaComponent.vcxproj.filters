@@ -496,6 +496,9 @@
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_rotation.cpp">
       <Filter>Celestia\celscript\lua</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_text.cpp">
+      <Filter>Celestia\celscript\lua</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_vector.cpp">
       <Filter>Celestia\celscript\lua</Filter>
     </ClCompile>
@@ -1261,6 +1264,9 @@
       <Filter>Celestia\celscript\common</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celscript\common\httprequest.h">
+      <Filter>Celestia\celscript\common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celscript\common\textrequest.h">
       <Filter>Celestia\celscript\common</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celscript\common\httpdownload.h">

@@ -13,6 +13,7 @@
 #include <string_view>
 #include <celengine/glsupport.h>
 #include <celengine/location.h>
+#include <celscript/common/textrequest.h>
 #include <celestia/celestiastate.h>
 #include <celestia/configfile.h>
 #include <celestia/helper.h>
@@ -36,6 +37,48 @@ using namespace std;
 
 namespace winrt::CelestiaComponent::implementation
 {
+    class ScriptTextRequest final : public celestia::scripts::TextRequest
+    {
+    public:
+        explicit ScriptTextRequest(Windows::Foundation::IAsyncOperation<hstring> const& operation) : operation(operation) {}
+
+        ~ScriptTextRequest() override
+        {
+            try
+            {
+                operation.Cancel();
+            }
+            catch (hresult_error const&) {}
+        }
+
+        optional<celestia::scripts::TextResponse> takeResponse() override
+        {
+            using namespace Windows::Foundation;
+            using celestia::scripts::TextRequestError;
+            try
+            {
+                switch (operation.Status())
+                {
+                case AsyncStatus::Started:
+                    return nullopt;
+                case AsyncStatus::Completed:
+                    return to_string(operation.GetResults());
+                case AsyncStatus::Canceled:
+                    return TextRequestError::Cancelled;
+                default:
+                    return TextRequestError::Failed;
+                }
+            }
+            catch (hresult_error const&)
+            {
+                return TextRequestError::Failed;
+            }
+        }
+
+    private:
+        Windows::Foundation::IAsyncOperation<hstring> operation;
+    };
+
     class AppCoreProgressWatcher : public ProgressNotifier
     {
     public:
@@ -135,6 +178,27 @@ namespace winrt::CelestiaComponent::implementation
                     return CelestiaCore::ScriptSystemAccessPolicy::Deny;
                 }
                 return CelestiaCore::ScriptSystemAccessPolicy::Ask;
+            });
+    }
+
+    void CelestiaAppCore::SetScriptTextRequestHandler(CelestiaComponent::ScriptTextRequestHandler const& handler)
+    {
+        if (!handler)
+        {
+            core->setTextRequestHandler({});
+            return;
+        }
+        core->setTextRequestHandler([handler](celestia::scripts::TextRequestOptions const& options) -> unique_ptr<celestia::scripts::TextRequest>
+            {
+                try
+                {
+                    auto operation = handler(to_hstring(options.scriptPath), to_hstring(options.title),
+                        to_hstring(options.message), to_hstring(options.placeholder), to_hstring(options.initial));
+                    if (operation)
+                        return make_unique<ScriptTextRequest>(operation);
+                }
+                catch (hresult_error const&) {}
+                return nullptr;
             });
     }
 

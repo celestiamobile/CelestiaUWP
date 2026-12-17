@@ -41,6 +41,7 @@ namespace winrt::CelestiaWinUI::implementation
 
         winrt::handle systemAccessShutdownEvent;
         Microsoft::UI::Xaml::Controls::ContentDialog systemAccessDialog{ nullptr };
+        weak_ref<Microsoft::UI::Xaml::Controls::ContentDialog> scriptTextDialog;
 
         CelestiaComponent::CelestiaAppCore appCore{ nullptr };
         CelestiaComponent::CelestiaRenderer renderer{ nullptr };
@@ -115,6 +116,9 @@ namespace winrt::CelestiaWinUI::implementation
         fire_and_forget ReportBug(Windows::Storage::StorageFile const screenshotFile, Windows::Storage::StorageFile const renderInfoFile, Windows::Storage::StorageFile const urlInfoFile, Windows::Storage::StorageFile const systemInfoFile, Windows::Storage::StorageFile const addonInfoFile, hstring const renderInfo, hstring const url);
         fire_and_forget InitialSetUpComplete();
         fire_and_forget ShowSystemAccessRequest(std::shared_ptr<PendingSystemAccessRequest> request);
+        static Windows::Foundation::IAsyncOperation<hstring> ShowScriptTextRequest(weak_ref<MainWindow> window,
+            Microsoft::UI::Dispatching::DispatcherQueue dispatcher, hstring scriptPath, hstring title,
+            hstring message, hstring placeholder, hstring initial);
         void OpenFileIfReady(Windows::Storage::StorageFile const scriptFileToOpen);
         void OpenURLIfReady(Windows::Foundation::Uri const urlToOpen);
         Windows::Foundation::IAsyncOperation<bool> OpenURL(Windows::Foundation::Uri const url);

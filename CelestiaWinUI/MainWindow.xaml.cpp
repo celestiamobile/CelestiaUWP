@@ -52,6 +52,11 @@ namespace winrt::CelestiaWinUI::implementation
 
         CelestiaAppCore::SetUpLocale();
         appCore = CelestiaAppCore();
+        appCore.SetScriptTextRequestHandler([window{ get_weak() }, dispatcher{ DispatcherQueue() }](hstring const& scriptPath,
+            hstring const& title, hstring const& message, hstring const& placeholder, hstring const& initial)
+            {
+                return ShowScriptTextRequest(window, dispatcher, scriptPath, title, message, placeholder, initial);
+            });
         appSettings = CelestiaAppComponent::AppSettings(AppDataHelper::LocalSettings());
 
         isXbox = Windows::System::Profile::AnalyticsInfo::VersionInfo().DeviceFamily() == L"Windows.Xbox";
@@ -91,12 +96,28 @@ namespace winrt::CelestiaWinUI::implementation
             });
     }
 
+    static void HideScriptTextDialog(weak_ref<ContentDialog> const& weakDialog)
+    {
+        if (auto dialog = weakDialog.get())
+        {
+            try
+            {
+                dialog.Hide();
+            }
+            catch (hresult_error const& error)
+            {
+                CelestiaLogger::Log(L"Unable to dismiss script input dialog: " + error.message());
+            }
+        }
+    }
+
     void MainWindow::PrepareForClose()
     {
         if (isClosed.exchange(true))
             return;
 
         check_bool(SetEvent(systemAccessShutdownEvent.get()));
+        HideScriptTextDialog(scriptTextDialog);
         if (systemAccessDialog != nullptr)
         {
             try
@@ -2038,6 +2059,69 @@ namespace winrt::CelestiaWinUI::implementation
         }
         catch (hresult_error const&) {}
 #endif
+    }
+
+    IAsyncOperation<hstring> MainWindow::ShowScriptTextRequest(weak_ref<MainWindow> window,
+        Microsoft::UI::Dispatching::DispatcherQueue dispatcher, hstring scriptPath, hstring title,
+        hstring message, hstring placeholder, hstring initial)
+    {
+        auto cancellation = co_await get_cancellation_token();
+        co_await wil::resume_foreground(dispatcher);
+        auto owner = window.get();
+        if (!owner || owner->isClosed || cancellation())
+            throw hresult_canceled();
+
+        ContentDialog dialog;
+        dialog.Title(box_value(LocalizationHelper::Localize(L"Script Input", L"Title for a script requesting text input")));
+        dialog.DefaultButton(ContentDialogButton::Primary);
+        dialog.PrimaryButtonText(LocalizationHelper::Localize(L"OK", L""));
+        dialog.CloseButtonText(LocalizationHelper::Localize(L"Cancel", L""));
+        StackPanel panel;
+        panel.Spacing(8);
+        for (auto const& text : { scriptPath, title, message })
+        {
+            if (text.empty())
+                continue;
+            TextBlock label;
+            label.TextWrapping(TextWrapping::Wrap);
+            label.Text(text);
+            panel.Children().Append(label);
+        }
+        TextBox input;
+        input.PlaceholderText(placeholder);
+        input.Text(initial);
+        panel.Children().Append(input);
+        dialog.Content(panel);
+
+        // A cancelled request may still be queued behind another content dialog.
+        auto cancelled = std::make_shared<std::atomic<bool>>(false);
+        cancellation.callback([dispatcher, weakDialog{ make_weak(dialog) }, cancelled]()
+            {
+                *cancelled = true;
+                try
+                {
+                    dispatcher.TryEnqueue([weakDialog]() { HideScriptTextDialog(weakDialog); });
+                }
+                catch (hresult_error const&) {} // Dispatcher shut down with the window.
+            });
+        dialog.Opened([window, cancelled, input](ContentDialog const& sender, auto&&)
+            {
+                auto owner = window.get();
+                if (!owner || owner->isClosed || *cancelled)
+                {
+                    sender.Hide();
+                    return;
+                }
+                input.Focus(FocusState::Programmatic);
+                input.SelectAll();
+            });
+        owner->scriptTextDialog = make_weak(dialog);
+        auto element = owner->Content();
+        owner = nullptr;
+        auto result = co_await ContentDialogHelper::ShowContentDialogAsync(element, dialog);
+        if (result != ContentDialogResult::Primary)
+            throw hresult_canceled();
+        co_return input.Text();
     }
 
     fire_and_forget MainWindow::ShowSystemAccessRequest(std::shared_ptr<PendingSystemAccessRequest> request)
