@@ -35,6 +35,7 @@ namespace winrt::CelestiaWinUI::implementation
 
         struct PendingSystemAccessRequest
         {
+            hstring scriptPath;
             winrt::handle completed;
             bool granted{ false };
         };

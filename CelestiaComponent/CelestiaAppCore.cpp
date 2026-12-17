@@ -161,12 +161,12 @@ namespace winrt::CelestiaComponent::implementation
         core->setAlerter(new AppCoreAlerter(get_weak()));
         core->setCursorHandler(new AppCoreCursorHandler(get_weak()));
         auto weak_this{ get_weak() };
-        core->setScriptSystemAccessHandler([weak_this](const std::string&)
+        core->setScriptSystemAccessHandler([weak_this](const std::string& scriptPath)
             {
                 auto strong_this{ weak_this.get() };
                 if (strong_this == nullptr)
                     return CelestiaCore::ScriptSystemAccessPolicy::Ask;
-                auto args = make<SystemAccessRequestArgs>(CelestiaComponent::SystemAccessRequestResult::Unknown);
+                auto args = make<SystemAccessRequestArgs>(to_hstring(scriptPath));
                 strong_this->systemAccessRequestEvent(*strong_this, args);
                 switch (args.Result())
                 {

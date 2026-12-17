@@ -2134,7 +2134,11 @@ namespace winrt::CelestiaWinUI::implementation
                 ContentDialog dialog;
                 dialog.DefaultButton(ContentDialogButton::Primary);
                 dialog.Title(box_value(LocalizationHelper::Localize(L"Script System Access", L"Alert title for scripts requesting system access")));
-                dialog.Content(box_value(LocalizationHelper::Localize(L"This script requests permission to read/write files and execute external programs. Allowing this can be dangerous.\nDo you trust the script and want to allow this?", L"Alert message for scripts requesting system access")));
+                auto warning = LocalizationHelper::Localize(L"This script requests permission to read/write files and execute external programs. Allowing this can be dangerous.\nDo you trust the script and want to allow this?", L"Alert message for scripts requesting system access");
+                TextBlock message;
+                message.TextWrapping(TextWrapping::Wrap);
+                message.Text(request->scriptPath.empty() ? warning : request->scriptPath + L"\n\n" + warning);
+                dialog.Content(message);
                 dialog.PrimaryButtonText(LocalizationHelper::Localize(L"OK", L""));
                 dialog.SecondaryButtonText(LocalizationHelper::Localize(L"Cancel", L""));
                 dialog.IsSecondaryButtonEnabled(true);
@@ -2301,6 +2305,7 @@ namespace winrt::CelestiaWinUI::implementation
 
         // A late UI completion must retain its event after the render thread stops waiting.
         auto request = std::make_shared<PendingSystemAccessRequest>();
+        request->scriptPath = args.ScriptPath();
         request->completed.attach(CreateEvent(nullptr, true, false, nullptr));
         if (!request->completed)
         {

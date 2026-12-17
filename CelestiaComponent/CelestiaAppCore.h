@@ -57,11 +57,13 @@ namespace winrt::CelestiaComponent::implementation
 
     struct SystemAccessRequestArgs : SystemAccessRequestArgsT<SystemAccessRequestArgs>
     {
-        SystemAccessRequestArgs(CelestiaComponent::SystemAccessRequestResult result) : result(result) {}
+        explicit SystemAccessRequestArgs(hstring const& path) : scriptPath(path) {}
+        hstring ScriptPath() { return scriptPath; }
         CelestiaComponent::SystemAccessRequestResult Result() { return result; }
         void Result(CelestiaComponent::SystemAccessRequestResult newValue) { result = newValue; }
     private:
-        CelestiaComponent::SystemAccessRequestResult result;
+        hstring scriptPath;
+        CelestiaComponent::SystemAccessRequestResult result{ CelestiaComponent::SystemAccessRequestResult::Unknown };
     };
 
     struct CelestiaAppCore : CelestiaAppCoreT<CelestiaAppCore>
