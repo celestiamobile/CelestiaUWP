@@ -51,7 +51,7 @@ namespace winrt::CelestiaComponent::implementation
             catch (hresult_error const&) {}
         }
 
-        optional<celestia::scripts::TextResponse> takeResponse() override
+        std::optional<celestia::scripts::TextResponse> takeResponse() override
         {
             using namespace Windows::Foundation;
             using celestia::scripts::TextRequestError;
