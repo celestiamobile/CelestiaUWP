@@ -142,7 +142,6 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="completion_source.h" />
     <ClInclude Include="FileSystemPath.h" />
     <ClInclude Include="ResourcePreservation.h" />
     <ClInclude Include="ObservableVector.h" />

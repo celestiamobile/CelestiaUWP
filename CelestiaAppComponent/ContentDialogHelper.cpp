@@ -9,6 +9,10 @@
 
 #include "pch.h"
 #include "ContentDialogHelper.h"
+#include <map>
+#include <memory>
+#include <mutex>
+#include <queue>
 #if __has_include("ContentDialogHelper.g.cpp")
 #include "ContentDialogHelper.g.cpp"
 #endif
@@ -20,7 +24,11 @@ using namespace Windows::Foundation;
 
 namespace winrt::CelestiaAppComponent::implementation
 {
-    std::map<XamlRoot, std::vector<completion_source<bool>*>> ContentDialogHelper::pendingContentDialogRequests;
+    namespace
+    {
+        std::mutex dialogQueueMutex;
+        std::map<XamlRoot, std::queue<std::weak_ptr<winrt::handle>>> pendingContentDialogRequests;
+    }
 
     IAsyncAction ContentDialogHelper::ShowAlert(UIElement const element, hstring const message, hstring const content)
     {
@@ -85,49 +93,55 @@ namespace winrt::CelestiaAppComponent::implementation
     {
         winrt::apartment_context context;
         auto xamlRoot = element.XamlRoot();
-        auto result = pendingContentDialogRequests.find(xamlRoot);
-        if (result == pendingContentDialogRequests.end())
+        std::shared_ptr<winrt::handle> waiter;
         {
-            contentDialog.XamlRoot(xamlRoot);
-            pendingContentDialogRequests[xamlRoot] = {};
-            auto dialogResult{ co_await ShowContentDialogDirectAsync(contentDialog) };
-            NotifyNextContentDialog(xamlRoot);
-            co_return dialogResult;
+            std::scoped_lock lock(dialogQueueMutex);
+            auto [queue, first] = pendingContentDialogRequests.try_emplace(xamlRoot);
+            if (!first)
+            {
+                waiter = std::make_shared<winrt::handle>();
+                waiter->attach(check_pointer(CreateEvent(nullptr, true, false, nullptr)));
+                queue->second.emplace(waiter);
+            }
         }
-        else
+        if (waiter)
+            co_await winrt::resume_on_signal(waiter->get());
+
+        ContentDialogResult dialogResult;
+        try
         {
-            completion_source<bool> completionSource;
-            pendingContentDialogRequests[xamlRoot].emplace_back(&completionSource);
-            co_await completionSource;
-            co_await context;
+            if (waiter)
+                co_await context;
             contentDialog.XamlRoot(xamlRoot);
-            auto dialogResult{ co_await ShowContentDialogDirectAsync(contentDialog) };
-            NotifyNextContentDialog(xamlRoot);
-            co_return dialogResult;
+            dialogResult = co_await contentDialog.ShowAsync();
         }
+        catch (...)
+        {
+            // A failed presentation must not strand the other dialogs for this root.
+            NotifyNextContentDialog(xamlRoot);
+            throw;
+        }
+        NotifyNextContentDialog(xamlRoot);
+        co_return dialogResult;
     }
 
     void ContentDialogHelper::NotifyNextContentDialog(XamlRoot const xamlRoot)
     {
+        std::scoped_lock lock(dialogQueueMutex);
         auto result = pendingContentDialogRequests.find(xamlRoot);
-        if (result != pendingContentDialogRequests.end())
+        if (result == pendingContentDialogRequests.end())
+            return;
+        auto& queue = result->second;
+        while (!queue.empty())
         {
-            auto& pendingRequests = result->second;
-            if (!pendingRequests.empty())
+            auto next = queue.front().lock();
+            queue.pop();
+            if (next)
             {
-                auto pendingRequest = pendingRequests[0];
-                pendingRequests.erase(pendingRequests.begin());
-                pendingRequest->set(true);
-            }
-            else
-            {
-                pendingContentDialogRequests.erase(result);
+                check_bool(SetEvent(next->get()));
+                return;
             }
         }
-    }
-
-    IAsyncOperation<ContentDialogResult> ContentDialogHelper::ShowContentDialogDirectAsync(ContentDialog const contentDialog)
-    {
-        co_return co_await contentDialog.ShowAsync();
+        pendingContentDialogRequests.erase(result);
     }
 }
