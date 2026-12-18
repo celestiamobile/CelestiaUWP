@@ -18,8 +18,8 @@ namespace winrt::CelestiaAppComponent::implementation
         AppSettings() = default;
         AppSettings(Microsoft::Windows::Storage::ApplicationDataContainer const& settings);
 
-        bool UseFullDPI();
-        void UseFullDPI(bool);
+        int32_t RenderingScale();
+        void RenderingScale(int32_t);
 
         bool EnableMSAA();
         void EnableMSAA(bool);
@@ -129,7 +129,7 @@ namespace winrt::CelestiaAppComponent::implementation
         void Save(Microsoft::Windows::Storage::ApplicationDataContainer const& settings);
 
     private:
-        bool useFullDPI{ true };
+        int32_t renderingScale{ 0 };
         bool enableMSAA{ false };
         bool enablePresentationMSAA{ false };
         bool ignoreXboxWelcomeMessage{ false };

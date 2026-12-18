@@ -169,6 +169,7 @@ namespace winrt::CelestiaWinUI::implementation
     void MainWindow::GLView_Loaded()
     {
         featureFlags = FeatureFlags::Get(AppDataHelper::LocalSettings());
+        requestedScale = appSettings.RenderingScale();
         UpdateScale(false);
 
         DispatcherQueue().TryEnqueue(Microsoft::UI::Dispatching::DispatcherQueuePriority::Normal, [weak_this{ get_weak() }]()
@@ -386,6 +387,11 @@ namespace winrt::CelestiaWinUI::implementation
                 auto strong_this{ weak_this.get() };
                 if (strong_this == nullptr || strong_this->isClosed) return;
                 strong_this->UpdateScale(true);
+                strong_this->GLView().CompositionScaleChanged([weak_this](auto const&, auto const&)
+                    {
+                        if (auto window = weak_this.get(); window && !window->isClosed)
+                            window->UpdateScale(true);
+                    });
                 strong_this->LoadingTextContainer().Visibility(Visibility::Collapsed);
                 strong_this->SetUpGLViewInteractions();
                 strong_this->PopulateMenuBar(resourcePath);
@@ -512,12 +518,13 @@ namespace winrt::CelestiaWinUI::implementation
 
     void MainWindow::UpdateScale(bool updateCelestia)
     {
-        float scaleValue = 1.0f;
-        if (appSettings.UseFullDPI())
-            scaleValue = WindowHelper::GetWindowScaleFactor(*this);
+        auto scaleValue = requestedScale >= 1 && requestedScale <= 4
+            ? static_cast<float>(requestedScale) : WindowHelper::GetWindowScaleFactor(*this);
 
         auto textScaleFactorValue = static_cast<float>(Windows::UI::ViewManagement::UISettings().TextScaleFactor());
 
+        if (updateCelestia && scale != scaleValue)
+            renderer.SetSurface(GLView(), scaleValue);
         scale = scaleValue;
         textScaleFactor = textScaleFactorValue;
         if (updateCelestia)

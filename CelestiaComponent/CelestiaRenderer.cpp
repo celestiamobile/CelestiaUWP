@@ -355,6 +355,14 @@ namespace winrt::CelestiaComponent::implementation
 
         if (panel)
         {
+            auto surfaceFailed = [this](const char* operation)
+            {
+                const auto error = eglGetError();
+                CelestiaLog("{}() returned error {}", operation, error);
+                stopRequested = true;
+                renderingFailedEvent(*this, error);
+                return false;
+            };
             const EGLint surfaceAttributes[] =
             {
                 EGL_NONE
@@ -366,18 +374,10 @@ namespace winrt::CelestiaComponent::implementation
             EGLNativeWindowType win = reinterpret_cast<EGLNativeWindowType>(get_abi(propertySet));
 
             if (!(surface = eglCreateWindowSurface(display, config, win, surfaceAttributes)))
-            {
-                CelestiaLog("eglCreateWindowSurface() returned error {}", eglGetError());
-                Destroy();
-                return false;
-            }
+                return surfaceFailed("eglCreateWindowSurface");
 
             if (!eglMakeCurrent(display, surface, surface, context))
-            {
-                CelestiaLog("eglMakeCurrent() returned error {}", eglGetError());
-                Destroy();
-                return false;
-            }
+                return surfaceFailed("eglMakeCurrent");
 
 #if defined(_DEBUG)
             {
@@ -399,11 +399,7 @@ namespace winrt::CelestiaComponent::implementation
 #endif
 
             if (!eglSwapInterval(display, static_cast<EGLint>(swapInterval)))
-            {
-                CelestiaLog("eglSwapInterval() returned error {}", eglGetError());
-                Destroy();
-                return false;
-            }
+                return surfaceFailed("eglSwapInterval");
         }
         return true;
     }

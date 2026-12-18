@@ -11,8 +11,7 @@ namespace CelestiaAppComponent
 {
     enum AppSettingBooleanEntry
     {
-        UseFullDPI,
-        EnableMSAA,
+        EnableMSAA = 1,
         IgnoreXboxWelcomeMessage,
         OnboardMessageDisplayed,
         GamepadInvertX,
@@ -42,6 +41,7 @@ namespace CelestiaAppComponent
         ShadowMapSize,
         GamepadRemapL3,
         GamepadRemapR3,
+        RenderingScale,
     };
 
     enum AppSettingStringEntry
@@ -61,7 +61,7 @@ namespace CelestiaAppComponent
     runtimeclass AppSettings
     {
         AppSettings(Microsoft.Windows.Storage.ApplicationDataContainer settings);
-        Boolean UseFullDPI;
+        Int32 RenderingScale;
         Boolean EnableMSAA;
         Boolean EnablePresentationMSAA;
         Boolean IgnoreXboxWelcomeMessage;

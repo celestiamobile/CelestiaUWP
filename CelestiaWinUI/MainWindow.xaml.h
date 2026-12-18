@@ -49,6 +49,7 @@ namespace winrt::CelestiaWinUI::implementation
         CelestiaAppComponent::AppSettings appSettings{ nullptr };
         CelestiaAppComponent::GamepadManager gamepadManager{ nullptr };
         CelestiaAppComponent::ResourceManager resourceManager{ nullptr };
+        int32_t requestedScale{ 0 };
         float scale{ 1.0f };
         float textScaleFactor{ 1.0f };
         std::atomic<bool> readyForInput{ false };

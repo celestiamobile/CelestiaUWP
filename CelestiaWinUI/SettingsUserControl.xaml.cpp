@@ -312,7 +312,14 @@ namespace winrt::CelestiaWinUI::implementation
             SettingHeaderItem(LocalizationHelper::Localize(L"Display", L"Display quality settings")),
             AppCoreBooleanItem(LocalizationHelper::Localize(L"Scene anti-aliasing", L"Anti-aliasing for the rendered scene"), appCore, renderer, CelestiaComponent::CelestiaSettingBooleanEntry::SceneMSAA, localSettings),
             CelestiaWinUI::SettingInfoItem(LocalizationHelper::Localize(L"Configuration will take effect after a restart.", L"Change requires a restart")),
-            AppSettingsBooleanItem(LocalizationHelper::Localize(L"HiDPI", L"HiDPI support in display"), appSettings, AppSettingBooleanEntry::UseFullDPI, localSettings),
+            AppSettingsInt32Item(LocalizationHelper::Localize(L"Rendering Scale", L"Resolution scale for rendering"), appSettings, AppSettingInt32Entry::RenderingScale, single_threaded_vector<OptionPair>
+            ({
+                OptionPair(0, LocalizationHelper::Localize(L"Follow Screen", L"Use the display's native rendering scale")),
+                OptionPair(1, L"1\u00D7"),
+                OptionPair(2, L"2\u00D7"),
+                OptionPair(3, L"3\u00D7"),
+                OptionPair(4, L"4\u00D7")
+            }), localSettings),
             AppSettingsBooleanItem(LocalizationHelper::Localize(L"Overlay anti-aliasing", L"Anti-aliasing for labels, markers, and other overlays"), appSettings, AppSettingBooleanEntry::EnablePresentationMSAA, localSettings),
             SettingHeaderItem(LocalizationHelper::Localize(L"Atmosphere", L"Atmosphere rendering quality settings")),
             AppCoreInt32SliderItem(LocalizationHelper::Localize(L"Atmosphere Segment Count", L"Atmosphere rendering quality setting"), appCore, renderer, CelestiaComponent::CelestiaSettingInt32Entry::AtmosphereSegmentCount, 1, 16, 1, localSettings, LocalizationHelper::Localize(L"Number of segments used to integrate atmospheric scattering. Higher values improve quality at a greater performance cost.", L"Atmosphere segment count setting description")),

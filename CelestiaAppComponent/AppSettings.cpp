@@ -22,9 +22,10 @@ namespace winrt::CelestiaAppComponent::implementation
     AppSettings::AppSettings(Microsoft::Windows::Storage::ApplicationDataContainer const& settings)
     {
         const auto& propertySet{ settings.Values() };
-        auto fullDPIResult = propertySet.TryLookup(L"FullDPI");
-        if (fullDPIResult)
-            useFullDPI = unbox_value_or(fullDPIResult, useFullDPI);
+        if (auto value = propertySet.TryLookup(L"RenderingScale"))
+            renderingScale = unbox_value_or(value, renderingScale);
+        else if (auto legacy = propertySet.TryLookup(L"FullDPI"))
+            renderingScale = unbox_value_or(legacy, true) ? 0 : 1;
         auto enableMSAAResult = propertySet.TryLookup(L"EnableMSAA");
         if (enableMSAAResult)
             enableMSAA = unbox_value_or(enableMSAAResult, enableMSAA);
@@ -120,14 +121,14 @@ namespace winrt::CelestiaAppComponent::implementation
             shadowMapSize = unbox_value_or(shadowMapSizeResult, shadowMapSize);
     }
 
-    bool AppSettings::UseFullDPI()
+    int32_t AppSettings::RenderingScale()
     {
-        return useFullDPI;
+        return renderingScale;
     }
 
-    void AppSettings::UseFullDPI(bool value)
+    void AppSettings::RenderingScale(int32_t value)
     {
-        useFullDPI = value;
+        renderingScale = value;
     }
 
     bool AppSettings::EnableMSAA()
@@ -444,9 +445,6 @@ namespace winrt::CelestiaAppComponent::implementation
     {
         switch (entry)
         {
-        case CelestiaAppComponent::AppSettingBooleanEntry::UseFullDPI:
-            UseFullDPI(value);
-            break;
         case CelestiaAppComponent::AppSettingBooleanEntry::EnableMSAA:
             EnableMSAA(value);
             break;
@@ -486,8 +484,6 @@ namespace winrt::CelestiaAppComponent::implementation
     {
         switch (entry)
         {
-        case CelestiaAppComponent::AppSettingBooleanEntry::UseFullDPI:
-            return UseFullDPI();
         case CelestiaAppComponent::AppSettingBooleanEntry::EnableMSAA:
             return EnableMSAA();
         case CelestiaAppComponent::AppSettingBooleanEntry::EnablePresentationMSAA:
@@ -565,6 +561,9 @@ namespace winrt::CelestiaAppComponent::implementation
         case CelestiaAppComponent::AppSettingInt32Entry::ShadowMapSize:
             ShadowMapSize(value);
             break;
+        case CelestiaAppComponent::AppSettingInt32Entry::RenderingScale:
+            RenderingScale(value);
+            break;
         default:
             break;
         }
@@ -606,6 +605,8 @@ namespace winrt::CelestiaAppComponent::implementation
             return SwapInterval();
         case CelestiaAppComponent::AppSettingInt32Entry::ShadowMapSize:
             return ShadowMapSize();
+        case CelestiaAppComponent::AppSettingInt32Entry::RenderingScale:
+            return RenderingScale();
         default:
             return 0;
         }
@@ -689,7 +690,7 @@ namespace winrt::CelestiaAppComponent::implementation
 
     void AppSettings::Save(Microsoft::Windows::Storage::ApplicationDataContainer const& settings)
     {
-        settings.Values().Insert(L"FullDPI", box_value(useFullDPI));
+        settings.Values().Insert(L"RenderingScale", box_value(renderingScale));
         settings.Values().Insert(L"EnableMSAA", box_value(enableMSAA));
         settings.Values().Insert(L"EnablePresentationMSAA", box_value(enablePresentationMSAA));
         settings.Values().Insert(L"IgnoreXboxWelcomeMessage", box_value(ignoreXboxWelcomeMessage));
