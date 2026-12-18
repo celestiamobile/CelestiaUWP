@@ -749,6 +749,12 @@
     <ClCompile Include="..\..\Celestia\src\celutil\unicode.cpp">
       <Filter>Celestia\celutil</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celengine\eclipse.cpp">
+      <Filter>Celestia\celengine</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celengine\eclipsetexture.cpp">
+      <Filter>Celestia\celengine</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celengine\fisheyeprojectionmode.cpp">
       <Filter>Celestia\celengine</Filter>
     </ClCompile>
@@ -1582,6 +1588,12 @@
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celutil\unicode.h">
       <Filter>Celestia\celutil</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celengine\eclipse.h">
+      <Filter>Celestia\celengine</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celengine\eclipsetexture.h">
+      <Filter>Celestia\celengine</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\fisheyeprojectionmode.h">
       <Filter>Celestia\celengine</Filter>

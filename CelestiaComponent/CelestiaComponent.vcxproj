@@ -329,6 +329,8 @@
     <ClInclude Include="..\..\Celestia\src\celengine\dsodbbuilder.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\dsooctree.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\dsorenderer.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\eclipse.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\eclipsetexture.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\fisheyeprojectionmode.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\frame.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\framebuffer.h" />
@@ -609,6 +611,8 @@
     <ClCompile Include="..\..\Celestia\src\celengine\dsodbbuilder.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\dsooctree.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\dsorenderer.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\eclipse.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\eclipsetexture.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\fisheyeprojectionmode.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\frame.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\framebuffer.cpp" />
