@@ -135,7 +135,7 @@ namespace winrt::CelestiaComponent::implementation
         InitializeConditionVariable(&resumeCond);
     }
 
-    bool CelestiaRenderer::Initialize()
+    bool CelestiaRenderer::Initialize(Microsoft::UI::Xaml::Controls::SwapChainPanel const& panel, float scale)
     {
         bool tryMultisample = enableMultisample;
         while (context == EGL_NO_CONTEXT)
@@ -353,7 +353,7 @@ namespace winrt::CelestiaComponent::implementation
             surface = EGL_NO_SURFACE;
         }
 
-        if (window)
+        if (panel)
         {
             const EGLint surfaceAttributes[] =
             {
@@ -361,8 +361,8 @@ namespace winrt::CelestiaComponent::implementation
             };
 
             Windows::Foundation::Collections::PropertySet propertySet;
-            propertySet.Insert(EGLNativeWindowTypeProperty, window);
-            propertySet.Insert(EGLRenderResolutionScaleProperty, Windows::Foundation::PropertyValue::CreateSingle(windowScale));
+            propertySet.Insert(EGLNativeWindowTypeProperty, panel);
+            propertySet.Insert(EGLRenderResolutionScaleProperty, Windows::Foundation::PropertyValue::CreateSingle(scale));
             EGLNativeWindowType win = reinterpret_cast<EGLNativeWindowType>(get_abi(propertySet));
 
             if (!(surface = eglCreateWindowSurface(display, config, win, surfaceAttributes)))
@@ -495,21 +495,17 @@ namespace winrt::CelestiaComponent::implementation
                 break;
             }
 
-            bool shouldQuit = false;
-            switch (renderer->msg)
+            if (renderer->msg == CelestiaRenderer::RenderThreadMessage::WindowSet)
             {
-            case CelestiaRenderer::RenderThreadMessage::WindowSet:
-                shouldQuit = !renderer->Initialize();
-                break;
-            default:
-                break;
-            }
-            renderer->msg = CelestiaRenderer::RenderThreadMessage::None;
-
-            if (shouldQuit)
-            {
+                auto panel = renderer->window;
+                auto scale = renderer->windowScale;
+                renderer->msg = CelestiaRenderer::RenderThreadMessage::None;
                 renderer->Unlock();
-                break;
+
+                // ANGLE can wait for the UI thread, which also needs the message lock.
+                if (!renderer->Initialize(panel, scale))
+                    break;
+                continue;
             }
 
             bool needsDrawn = false;

@@ -40,7 +40,7 @@ namespace winrt::CelestiaComponent::implementation
     {
         CelestiaRenderer(bool enableMultisample, int32_t swapInterval, CelestiaComponent::CelestiaRendererEngineStartedHandler const& engineStarted);
 
-        bool Initialize();
+        bool Initialize(Microsoft::UI::Xaml::Controls::SwapChainPanel const& panel, float scale);
         void Destroy();
         inline void ResizeIfNeeded();
         inline void TickAndDraw() const;
