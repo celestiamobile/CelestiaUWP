@@ -314,7 +314,7 @@ namespace winrt::CelestiaWinUI::implementation
             CelestiaWinUI::SettingInfoItem(LocalizationHelper::Localize(L"Configuration will take effect after a restart.", L"Change requires a restart")),
             AppSettingsInt32Item(LocalizationHelper::Localize(L"Rendering Scale", L"Resolution scale for rendering"), appSettings, AppSettingInt32Entry::RenderingScale, single_threaded_vector<OptionPair>
             ({
-                OptionPair(0, LocalizationHelper::Localize(L"Follow Screen", L"Use the display's native rendering scale")),
+                OptionPair(0, LocalizationHelper::Localize(L"Native", L"Use the display's native rendering scale")),
                 OptionPair(1, L"1\u00D7"),
                 OptionPair(2, L"2\u00D7"),
                 OptionPair(3, L"3\u00D7"),
