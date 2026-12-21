@@ -391,6 +391,9 @@
     <ClCompile Include="..\..\Celestia\src\celengine\stellarclass.cpp">
       <Filter>Celestia\celengine</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celengine\surfacepsf.cpp">
+      <Filter>Celestia\celengine</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celengine\terrain.cpp">
       <Filter>Celestia\celengine</Filter>
     </ClCompile>
@@ -762,6 +765,9 @@
       <Filter>Celestia\celengine</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celengine\projectionmode.cpp">
+      <Filter>Celestia\celengine</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celengine\radiometry.cpp">
       <Filter>Celestia\celengine</Filter>
     </ClCompile>
   </ItemGroup>
@@ -1198,6 +1204,9 @@
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\surface.h">
+      <Filter>Celestia\celengine</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celengine\surfacepsf.h">
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\terrain.h">

@@ -406,6 +406,7 @@
     <ClInclude Include="..\..\Celestia\src\celengine\staroctree.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\stellarclass.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\surface.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\surfacepsf.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\terrain.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\terrainlod.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\terrainrenderer.h" />
@@ -652,6 +653,7 @@
     <ClCompile Include="..\..\Celestia\src\celengine\pointstarrenderer.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\pointstarvertexbuffer.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\projectionmode.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\radiometry.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\psfstarvertexbuffer.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\rendcontext.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\render.cpp" />
@@ -673,6 +675,7 @@
     <ClCompile Include="..\..\Celestia\src\celengine\starname.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\staroctree.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\stellarclass.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\surfacepsf.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\terrain.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\terrainlod.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\terrainrenderer.cpp" />
