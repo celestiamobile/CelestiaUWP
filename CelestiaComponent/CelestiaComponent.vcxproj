@@ -406,6 +406,7 @@
     <ClInclude Include="..\..\Celestia\src\celengine\staroctree.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\stellarclass.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\surface.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\surfaceregions.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\surfacepsf.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\terrain.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\terrainlod.h" />
@@ -677,6 +678,7 @@
     <ClCompile Include="..\..\Celestia\src\celengine\starname.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\staroctree.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\stellarclass.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\surfaceregions.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\surfacepsf.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\terrain.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\terrainlod.cpp" />

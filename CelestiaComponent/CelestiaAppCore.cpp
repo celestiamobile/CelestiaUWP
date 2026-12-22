@@ -549,6 +549,7 @@ namespace winrt::CelestiaComponent::implementation
     void CelestiaAppCore::InitGL()
     {
         celestia::gl::expandRGB8ToRGBA8 = true;
+        celestia::gl::expandLuminanceToRGBA8 = true;
         celestia::gl::init();
     }
 
