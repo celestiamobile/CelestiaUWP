@@ -47,6 +47,7 @@ namespace winrt::CelestiaWinUI::implementation
     bool FeatureFlags::Dummy() { return Lookup(L"dummy"); }
     bool FeatureFlags::SystemFonts() { return Lookup(L"systemFonts"); }
     bool FeatureFlags::InteractionInertia() { return Lookup(L"interactionInertia"); }
+    bool FeatureFlags::MeshLod() { return Lookup(L"meshLod"); }
 
     static JsonObject LocalOverrides()
     {

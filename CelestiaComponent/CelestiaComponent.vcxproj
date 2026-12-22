@@ -491,6 +491,7 @@
     <ClInclude Include="..\..\Celestia\src\celmath\vecgl.h" />
     <ClInclude Include="..\..\Celestia\src\celmodel\material.h" />
     <ClInclude Include="..\..\Celestia\src\celmodel\mesh.h" />
+    <ClInclude Include="..\..\Celestia\src\celmodel\meshlod.h" />
     <ClInclude Include="..\..\Celestia\src\celmodel\model.h" />
     <ClInclude Include="..\..\Celestia\src\celmodel\modelfile.h" />
     <ClInclude Include="..\..\Celestia\src\celmodel\pbr.h" />
@@ -742,6 +743,7 @@
     <ClCompile Include="..\..\Celestia\src\celmath\frustum.cpp" />
     <ClCompile Include="..\..\Celestia\src\celmath\randutils.cpp" />
     <ClCompile Include="..\..\Celestia\src\celmodel\mesh.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celmodel\meshlod.cpp" />
     <ClCompile Include="..\..\Celestia\src\celmodel\model.cpp" />
     <ClCompile Include="..\..\Celestia\src\celmodel\modelfile.cpp" />
     <ClCompile Include="..\..\Celestia\src\celmodel\tangents.cpp" />

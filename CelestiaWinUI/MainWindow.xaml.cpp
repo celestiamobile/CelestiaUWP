@@ -313,7 +313,7 @@ namespace winrt::CelestiaWinUI::implementation
         CelestiaAppCore::SetLocaleDirectory(localeDirectory, locale);
 
         auto ref = get_strong(); // Keep it alive
-        bool loadSuccess = appCore.StartSimulation(configPath, extraPaths, luaHookPaths, [weak_this{ get_weak() }](hstring const status) {
+        bool loadSuccess = appCore.StartSimulation(configPath, extraPaths, luaHookPaths, featureFlags.MeshLod(), [weak_this{ get_weak() }](hstring const status) {
             auto strong_this{ weak_this.get() };
             if (strong_this == nullptr || strong_this->isClosed) return;
             strong_this->DispatcherQueue().TryEnqueue(Microsoft::UI::Dispatching::DispatcherQueuePriority::Normal, [weak_this{ strong_this->get_weak() }, status]()
@@ -340,7 +340,7 @@ namespace winrt::CelestiaWinUI::implementation
                     });
                 SetCurrentDirectoryW(defaultResourcePath.c_str());
                 CelestiaAppCore::SetLocaleDirectory(PathHelper::Combine(defaultResourcePath, L"locale"), locale);
-                if (!appCore.StartSimulation(defaultConfigFilePath, extraPaths, luaHookPaths, [weak_this{ get_weak() }](hstring const status) {
+                if (!appCore.StartSimulation(defaultConfigFilePath, extraPaths, luaHookPaths, featureFlags.MeshLod(), [weak_this{ get_weak() }](hstring const status) {
                     auto strong_this{ weak_this.get() };
                     if (strong_this == nullptr || strong_this->isClosed) return;
                     strong_this->DispatcherQueue().TryEnqueue(Microsoft::UI::Dispatching::DispatcherQueuePriority::Normal, [weak_this{ strong_this->get_weak() }, status]()

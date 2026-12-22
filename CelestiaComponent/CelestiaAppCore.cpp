@@ -209,6 +209,11 @@ namespace winrt::CelestiaComponent::implementation
 
     bool CelestiaAppCore::StartSimulation(hstring const& configFileName, array_view<hstring const> extraDirectories, array_view<hstring const> luaHooks, CelestiaComponent::CelestiaLoadCallback const& callback)
     {
+        return StartSimulation(configFileName, extraDirectories, luaHooks, false, callback);
+    }
+
+    bool CelestiaAppCore::StartSimulation(hstring const& configFileName, array_view<hstring const> extraDirectories, array_view<hstring const> luaHooks, bool meshLod, CelestiaComponent::CelestiaLoadCallback const& callback)
+    {
         AppCoreProgressWatcher watcher(callback);
         string config = to_string(configFileName);
         vector<std::filesystem::path> extraPaths;
@@ -218,7 +223,7 @@ namespace winrt::CelestiaComponent::implementation
         vector<std::filesystem::path> hookPaths;
         for (auto const& hook : luaHooks)
             hookPaths.emplace_back(to_string(hook));
-        return core->initSimulation(config, extraPaths, hookPaths, &watcher);
+        return core->initSimulation(config, extraPaths, hookPaths, &watcher, meshLod);
     }
 
     bool CelestiaAppCore::StartRenderer(int32_t shadowMapSize, int32_t samples, bool systemFonts)

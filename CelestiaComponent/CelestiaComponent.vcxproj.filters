@@ -109,6 +109,9 @@
     <ClCompile Include="..\..\Celestia\src\celmodel\mesh.cpp">
       <Filter>Celestia\celmodel</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celmodel\meshlod.cpp">
+      <Filter>Celestia\celmodel</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celmodel\model.cpp">
       <Filter>Celestia\celmodel</Filter>
     </ClCompile>
@@ -844,6 +847,9 @@
       <Filter>Celestia\celmodel</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celmodel\mesh.h">
+      <Filter>Celestia\celmodel</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celmodel\meshlod.h">
       <Filter>Celestia\celmodel</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celmodel\model.h">

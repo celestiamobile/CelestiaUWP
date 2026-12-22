@@ -167,6 +167,7 @@ namespace CelestiaComponent
 
         Boolean StartSimulation(String configFileName, String[] extraDirectories, CelestiaLoadCallback callback);
         Boolean StartSimulation(String configFileName, String[] extraDirectories, String[] luaHooks, CelestiaLoadCallback callback);
+        Boolean StartSimulation(String configFileName, String[] extraDirectories, String[] luaHooks, Boolean meshLod, CelestiaLoadCallback callback);
         Boolean StartRenderer(Int32 shadowMapSize, Int32 samples, Boolean systemFonts);
         void Tick();
         void Draw();
