@@ -30,7 +30,7 @@ using namespace Windows::Web::Http;
 namespace winrt::CelestiaWinUI::implementation
 {
     // Add new flag keys here
-    static const vector<hstring> flagKeys = { L"dummy", L"systemFonts", L"interactionInertia" };
+    static const vector<hstring> flagKeys = { L"dummy", L"systemFonts", L"interactionInertia", L"meshLod" };
 
     FeatureFlags::FeatureFlags() {}
 
