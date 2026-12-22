@@ -445,7 +445,10 @@
     <ClCompile Include="..\..\Celestia\src\celengine\visibleregion.cpp">
       <Filter>Celestia\celengine</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\Celestia\src\celttf\truetypefont.cpp">
+    <ClCompile Include="..\..\Celestia\src\celttf\fontcache.cpp">
+      <Filter>Celestia\celttf</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celttf\texturefont.cpp">
       <Filter>Celestia\celttf</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celscript\common\script.cpp">
@@ -1272,7 +1275,10 @@
     <ClInclude Include="..\..\Celestia\src\celengine\visibleregion.h">
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\Celestia\src\celttf\truetypefont.h">
+    <ClInclude Include="..\..\Celestia\src\celttf\fontcache.h">
+      <Filter>Celestia\celttf</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celttf\texturefont.h">
       <Filter>Celestia\celttf</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celscript\common\script.h">

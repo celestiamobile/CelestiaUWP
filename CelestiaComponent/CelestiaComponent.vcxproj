@@ -548,7 +548,8 @@
     <ClInclude Include="..\..\Celestia\src\celscript\lua\celx_vector.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\lua\glcompat.h" />
     <ClInclude Include="..\..\Celestia\src\celscript\lua\luascript.h" />
-    <ClInclude Include="..\..\Celestia\src\celttf\truetypefont.h" />
+    <ClInclude Include="..\..\Celestia\src\celttf\fontcache.h" />
+    <ClInclude Include="..\..\Celestia\src\celttf\texturefont.h" />
     <ClInclude Include="..\..\Celestia\src\celutil\align.h" />
     <ClInclude Include="..\..\Celestia\src\celutil\associativearray.h" />
     <ClInclude Include="..\..\Celestia\src\celutil\binaryread.h" />
@@ -794,7 +795,8 @@
     <ClCompile Include="..\..\Celestia\src\celscript\lua\celx_vector.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\lua\glcompat.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\lua\luascript.cpp" />
-    <ClCompile Include="..\..\Celestia\src\celttf\truetypefont.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celttf\fontcache.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celttf\texturefont.cpp" />
     <ClCompile Include="..\..\Celestia\src\celutil\associativearray.cpp" />
     <ClCompile Include="..\..\Celestia\src\celutil\buffile.cpp" />
     <ClCompile Include="..\..\Celestia\src\celutil\color.cpp" />
