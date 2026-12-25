@@ -1526,6 +1526,9 @@
     <ClInclude Include="..\..\Celestia\src\celrender\atmosphererenderer.h">
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celrender\device.h">
+      <Filter>Celestia\celrender</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\cometrenderer.h">
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
@@ -1584,6 +1587,9 @@
       <Filter>Celestia\celrender\gl</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\gl\buffer.h">
+      <Filter>Celestia\celrender\gl</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celrender\gl\device.h">
       <Filter>Celestia\celrender\gl</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\gl\capabilities.inc">
