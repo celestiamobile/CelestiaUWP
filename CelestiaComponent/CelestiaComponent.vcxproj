@@ -391,6 +391,7 @@
     <ClInclude Include="..\..\Celestia\src\celengine\scatteringcache.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\selection.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\shadermanager.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\shadersource.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\shared.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\simulation.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\skygrid.h" />
@@ -499,6 +500,7 @@
     <ClInclude Include="..\..\Celestia\src\celrender\boundariesrenderer.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\buffer.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\capabilities.h" />
+    <ClInclude Include="..\..\Celestia\src\celrender\commandencoder.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\cometrenderer.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\device.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\eclipticlinerenderer.h" />
@@ -515,6 +517,7 @@
     <ClInclude Include="..\..\Celestia\src\celrender\gl\readback.inc" />
     <ClInclude Include="..\..\Celestia\src\celrender\gl\rendertarget.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\gl\sampledtexture.h" />
+    <ClInclude Include="..\..\Celestia\src\celrender\gl\sampler.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\gl\texturebinding.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\gl\vertexobject.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\largestarrenderer.h" />
@@ -655,6 +658,7 @@
     <ClCompile Include="..\..\Celestia\src\celengine\glmarker.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\globular.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\glshader.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\glshadersource.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\glsupport.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\location.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\lodspheremesh.cpp" />
@@ -779,6 +783,7 @@
     <ClCompile Include="..\..\Celestia\src\celrender\globularrenderer.cpp" />
     <ClCompile Include="..\..\Celestia\src\celrender\gl\binder.cpp" />
     <ClCompile Include="..\..\Celestia\src\celrender\gl\buffer.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celrender\gl\commandencoder.cpp" />
     <ClCompile Include="..\..\Celestia\src\celrender\gl\vertexobject.cpp" />
     <ClCompile Include="..\..\Celestia\src\celrender\largestarrenderer.cpp" />
     <ClCompile Include="..\..\Celestia\src\celrender\legacylargestarrenderer.cpp" />
@@ -790,6 +795,9 @@
     <ClCompile Include="..\..\Celestia\src\celrender\referencemarkrenderer.cpp" />
     <ClCompile Include="..\..\Celestia\src\celrender\ringrenderer.cpp" />
     <ClCompile Include="..\..\Celestia\src\celrender\skygridrenderer.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celrender\vertexobject.cpp">
+      <ObjectFileName>$(IntDir)gpu_vertexobject.obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celscript\common\script.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\common\scriptrunner.cpp" />
     <ClCompile Include="..\..\Celestia\src\celscript\common\scriptmaps.cpp" />

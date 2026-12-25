@@ -277,6 +277,9 @@
     <ClCompile Include="..\..\Celestia\src\celengine\glshader.cpp">
       <Filter>Celestia\celengine</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celengine\glshadersource.cpp">
+      <Filter>Celestia\celengine</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celengine\glsupport.cpp">
       <Filter>Celestia\celengine</Filter>
     </ClCompile>
@@ -735,6 +738,9 @@
     <ClCompile Include="..\..\Celestia\src\celrender\gl\buffer.cpp">
       <Filter>Celestia\celrender\gl</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celrender\gl\commandencoder.cpp">
+      <Filter>Celestia\celrender\gl</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celrender\gl\vertexobject.cpp">
       <Filter>Celestia\celrender\gl</Filter>
     </ClCompile>
@@ -756,6 +762,9 @@
       <Filter>Celestia\celrender</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celrender\skygridrenderer.cpp">
+      <Filter>Celestia\celrender</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celrender\vertexobject.cpp">
       <Filter>Celestia\celrender</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celutil\unicode.cpp">
@@ -1171,6 +1180,9 @@
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\shadermanager.h">
+      <Filter>Celestia\celengine</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celengine\shadersource.h">
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\shared.h">
@@ -1613,6 +1625,9 @@
     <ClInclude Include="..\..\Celestia\src\celrender\gl\sampledtexture.h">
       <Filter>Celestia\celrender\gl</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celrender\gl\sampler.h">
+      <Filter>Celestia\celrender\gl</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\gl\texturebinding.h">
       <Filter>Celestia\celrender\gl</Filter>
     </ClInclude>
@@ -1641,6 +1656,9 @@
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\capabilities.h">
+      <Filter>Celestia\celrender</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celrender\commandencoder.h">
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\ringrenderer.h">
