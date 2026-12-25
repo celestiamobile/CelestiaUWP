@@ -1553,6 +1553,9 @@
     <ClInclude Include="..\..\Celestia\src\celrender\openclusterrenderer.h">
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celrender\pipeline.h">
+      <Filter>Celestia\celrender</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\pipelinestate.h">
       <Filter>Celestia\celrender</Filter>
     </ClInclude>

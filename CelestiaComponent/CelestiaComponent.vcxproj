@@ -520,6 +520,7 @@
     <ClInclude Include="..\..\Celestia\src\celrender\linerenderer.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\nebularenderer.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\openclusterrenderer.h" />
+    <ClInclude Include="..\..\Celestia\src\celrender\pipeline.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\pipelinestate.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\rasterstate.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\readback.h" />
