@@ -1565,10 +1565,19 @@
     <ClInclude Include="..\..\Celestia\src\celrender\rendererfwd.h">
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celrender\rendertarget.h">
+      <Filter>Celestia\celrender</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\gl\binder.h">
       <Filter>Celestia\celrender\gl</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\gl\buffer.h">
+      <Filter>Celestia\celrender\gl</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celrender\gl\rendertarget.h">
+      <Filter>Celestia\celrender\gl</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celrender\gl\sampledtexture.h">
       <Filter>Celestia\celrender\gl</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\gl\vertexobject.h">
@@ -1592,13 +1601,22 @@
     <ClInclude Include="..\..\Celestia\src\celrender\boundariesrenderer.h">
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celrender\buffer.h">
+      <Filter>Celestia\celrender</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\ringrenderer.h">
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\ringslice.h">
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celrender\sampledtexture.h">
+      <Filter>Celestia\celrender</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\skygridrenderer.h">
+      <Filter>Celestia\celrender</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celrender\vertexobject.h">
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celmath\vecgl.h">
