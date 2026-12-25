@@ -345,7 +345,6 @@
     <ClInclude Include="..\..\Celestia\src\celengine\gltfanimation.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\gltfdraworder.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\gltfmaterial.h" />
-    <ClInclude Include="..\..\Celestia\src\celengine\gltfshader.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\gltftexture.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\geometry.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\geometrytraits.h" />
@@ -411,7 +410,6 @@
     <ClInclude Include="..\..\Celestia\src\celengine\terrain.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\terrainlod.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\terrainrenderer.h" />
-    <ClInclude Include="..\..\Celestia\src\celengine\terrainshader.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\terraintiles.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\texmanager.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\textlayout.h" />
