@@ -741,7 +741,7 @@
     <ClCompile Include="..\..\Celestia\src\celrender\gl\commandencoder.cpp">
       <Filter>Celestia\celrender\gl</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\Celestia\src\celrender\gl\vertexobject.cpp">
+    <ClCompile Include="..\..\Celestia\src\celrender\gl\vertexarray.cpp">
       <Filter>Celestia\celrender\gl</Filter>
     </ClCompile>
     <ClCompile Include="CelestiaTimeline.cpp" />
@@ -1631,7 +1631,7 @@
     <ClInclude Include="..\..\Celestia\src\celrender\gl\texturebinding.h">
       <Filter>Celestia\celrender\gl</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\Celestia\src\celrender\gl\vertexobject.h">
+    <ClInclude Include="..\..\Celestia\src\celrender\gl\vertexarray.h">
       <Filter>Celestia\celrender\gl</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celutil\indexlist.h">
