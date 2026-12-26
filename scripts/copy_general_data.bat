@@ -6,6 +6,7 @@ IF NOT EXIST %CELESTIA_TEMP_DIR% MKDIR %CELESTIA_TEMP_DIR%
 
 SET EXCLUDE_FILE=%CELESTIA_TEMP_DIR%\EXCLUDE.txt
 echo CMakeLists.txt>>"%EXCLUDE_FILE%"
+echo .wgsl>>"%EXCLUDE_FILE%"
 echo well-known-dsonames.txt>>"%EXCLUDE_FILE%"
 echo well-known-starnames.txt>>"%EXCLUDE_FILE%"
 
