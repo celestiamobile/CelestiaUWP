@@ -711,22 +711,10 @@
     <ClCompile Include="..\..\Celestia\src\celrender\globularrenderer.cpp">
       <Filter>Celestia\celrender</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\Celestia\src\celrender\largestarrenderer.cpp">
-      <Filter>Celestia\celrender</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\Celestia\src\celrender\legacylargestarrenderer.cpp">
-      <Filter>Celestia\celrender</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celrender\nebularenderer.cpp">
       <Filter>Celestia\celrender</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celrender\openclusterrenderer.cpp">
-      <Filter>Celestia\celrender</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\Celestia\src\celrender\psfglowlargerenderer.cpp">
-      <Filter>Celestia\celrender</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\Celestia\src\celrender\psfpointlargerenderer.cpp">
       <Filter>Celestia\celrender</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celrender\referencemarkrenderer.cpp">
@@ -762,6 +750,9 @@
       <Filter>Celestia\celrender</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celrender\skygridrenderer.cpp">
+      <Filter>Celestia\celrender</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celrender\skylinerenderer.cpp">
       <Filter>Celestia\celrender</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celrender\vertexobject.cpp">
@@ -948,6 +939,9 @@
     <ClInclude Include="..\..\Celestia\src\celephem\xyzvbinary.h">
       <Filter>Celestia\celephem</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celengine\annotationtext.h">
+      <Filter>Celestia\celengine</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\asterism.h">
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
@@ -1089,6 +1083,9 @@
     <ClInclude Include="..\..\Celestia\src\celengine\meshmanager.h">
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celengine\meshpass.h">
+      <Filter>Celestia\celengine</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\modelgeometry.h">
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
@@ -1179,6 +1176,9 @@
     <ClInclude Include="..\..\Celestia\src\celengine\selection.h">
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celengine\selectionpointer.h">
+      <Filter>Celestia\celengine</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\shadermanager.h">
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
@@ -1201,6 +1201,9 @@
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\star.h">
+      <Filter>Celestia\celengine</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celengine\starbatch.h">
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\starbrowser.h">
@@ -1556,12 +1559,6 @@
     <ClInclude Include="..\..\Celestia\src\celrender\globularrenderer.h">
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\Celestia\src\celrender\largestarrenderer.h">
-      <Filter>Celestia\celrender</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\Celestia\src\celrender\legacylargestarrenderer.h">
-      <Filter>Celestia\celrender</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\nebularenderer.h">
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
@@ -1578,12 +1575,6 @@
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\readback.h">
-      <Filter>Celestia\celrender</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\Celestia\src\celrender\psfglowlargerenderer.h">
-      <Filter>Celestia\celrender</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\Celestia\src\celrender\psfpointlargerenderer.h">
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\referencemarkrenderer.h">
@@ -1677,6 +1668,9 @@
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\skygridrenderer.h">
+      <Filter>Celestia\celrender</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celrender\skylinerenderer.h">
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\vertexobject.h">
