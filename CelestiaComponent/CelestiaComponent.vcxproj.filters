@@ -274,12 +274,6 @@
     <ClCompile Include="..\..\Celestia\src\celengine\globular.cpp">
       <Filter>Celestia\celengine</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\Celestia\src\celengine\glshader.cpp">
-      <Filter>Celestia\celengine</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\Celestia\src\celengine\glshadersource.cpp">
-      <Filter>Celestia\celengine</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celengine\glsupport.cpp">
       <Filter>Celestia\celengine</Filter>
     </ClCompile>
@@ -729,6 +723,12 @@
     <ClCompile Include="..\..\Celestia\src\celrender\gl\commandencoder.cpp">
       <Filter>Celestia\celrender\gl</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celrender\gl\glshader.cpp">
+      <Filter>Celestia\celrender\gl</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celrender\gl\glshadersource.cpp">
+      <Filter>Celestia\celrender\gl</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celrender\gl\vertexarray.cpp">
       <Filter>Celestia\celrender\gl</Filter>
     </ClCompile>
@@ -1054,9 +1054,6 @@
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\globular.h">
-      <Filter>Celestia\celengine</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\Celestia\src\celengine\glshader.h">
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\glsupport.h">
@@ -1602,6 +1599,9 @@
       <Filter>Celestia\celrender\gl</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\gl\device.h">
+      <Filter>Celestia\celrender\gl</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celrender\gl\glshader.h">
       <Filter>Celestia\celrender\gl</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\gl\capabilities.inc">
