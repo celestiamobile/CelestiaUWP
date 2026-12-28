@@ -1116,6 +1116,9 @@
     <ClInclude Include="..\..\Celestia\src\celengine\overlay.h">
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celengine\overlayrenderer.h">
+      <Filter>Celestia\celengine</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\imageoverlay.h">
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
@@ -1228,6 +1231,9 @@
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\surface.h">
+      <Filter>Celestia\celengine</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celengine\surfaceparams.h">
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\surfaceregions.h">
@@ -1535,6 +1541,9 @@
     <ClInclude Include="..\..\Celestia\src\celscript\lua\glcompat.h">
       <Filter>Celestia\celscript\lua</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celscript\lua\scriptoverlay.inc">
+      <Filter>Celestia\celscript\lua</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\linerenderer.h">
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
@@ -1617,6 +1626,9 @@
       <Filter>Celestia\celrender\gl</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\gl\sampler.h">
+      <Filter>Celestia\celrender\gl</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celrender\gl\scriptdraw.h">
       <Filter>Celestia\celrender\gl</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\gl\texturebinding.h">
