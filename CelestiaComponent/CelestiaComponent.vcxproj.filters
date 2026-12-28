@@ -1607,6 +1607,9 @@
     <ClInclude Include="..\..\Celestia\src\celrender\gl\capabilities.inc">
       <Filter>Celestia\celrender\gl</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celrender\gl\compute.inc">
+      <Filter>Celestia\celrender\gl</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\gl\pipelinestate.inc">
       <Filter>Celestia\celrender\gl</Filter>
     </ClInclude>
@@ -1662,6 +1665,9 @@
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\commandencoder.h">
+      <Filter>Celestia\celrender</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celrender\compute.h">
       <Filter>Celestia\celrender</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celrender\ringrenderer.h">

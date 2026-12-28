@@ -506,6 +506,7 @@
     <ClInclude Include="..\..\Celestia\src\celrender\buffer.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\capabilities.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\commandencoder.h" />
+    <ClInclude Include="..\..\Celestia\src\celrender\compute.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\cometrenderer.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\device.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\eclipticlinerenderer.h" />
@@ -515,6 +516,7 @@
     <ClInclude Include="..\..\Celestia\src\celrender\gl\binder.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\gl\buffer.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\gl\capabilities.inc" />
+    <ClInclude Include="..\..\Celestia\src\celrender\gl\compute.inc" />
     <ClInclude Include="..\..\Celestia\src\celrender\gl\device.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\gl\glshader.h" />
     <ClInclude Include="..\..\Celestia\src\celrender\gl\pipelinestate.inc" />
