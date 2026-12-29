@@ -415,6 +415,7 @@
     <ClInclude Include="..\..\Celestia\src\celengine\surfacepsf.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\terrain.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\terrainlod.h" />
+    <ClInclude Include="..\..\Celestia\src\celengine\terrainmeshshadows.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\terrainrenderer.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\terraintiles.h" />
     <ClInclude Include="..\..\Celestia\src\celengine\texmanager.h" />
@@ -710,6 +711,7 @@
     <ClCompile Include="..\..\Celestia\src\celengine\surfacepsf.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\terrain.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\terrainlod.cpp" />
+    <ClCompile Include="..\..\Celestia\src\celengine\terrainmeshshadows.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\terrainrenderer.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\terraintiles.cpp" />
     <ClCompile Include="..\..\Celestia\src\celengine\texmanager.cpp" />

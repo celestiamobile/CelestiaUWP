@@ -403,6 +403,9 @@
     <ClCompile Include="..\..\Celestia\src\celengine\terrainlod.cpp">
       <Filter>Celestia\celengine</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Celestia\src\celengine\terrainmeshshadows.cpp">
+      <Filter>Celestia\celengine</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Celestia\src\celengine\terrainrenderer.cpp">
       <Filter>Celestia\celengine</Filter>
     </ClCompile>
@@ -1243,6 +1246,9 @@
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\terrainlod.h">
+      <Filter>Celestia\celengine</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Celestia\src\celengine\terrainmeshshadows.h">
       <Filter>Celestia\celengine</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Celestia\src\celengine\terrainrenderer.h">
