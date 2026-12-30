@@ -229,7 +229,7 @@ namespace winrt::CelestiaComponent::implementation
     bool CelestiaAppCore::StartRenderer(int32_t shadowMapSize, int32_t samples, bool systemFonts)
     {
         core->setFontProvider(systemFonts ? CreateSystemFontProvider() : nullptr);
-        bool success = core->initRenderer(celestia::engine::TextureResolution::medres, true,
+        bool success = core->initRenderer(celestia::engine::TextureResolution::medres,
                                          samples > 1 ? static_cast<unsigned int>(samples) : 1u);
 
         // start with default values
