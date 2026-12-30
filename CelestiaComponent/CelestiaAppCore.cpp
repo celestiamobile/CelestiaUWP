@@ -908,16 +908,6 @@ void CelestiaAppCore::Enable##flag(bool value) \
         core->getRenderer()->setCloudSegmentCount(static_cast<unsigned int>(std::clamp(count, 1, 16)));
     }
 
-    bool CelestiaAppCore::SeparateRayleighMieScaleHeights()
-    {
-        return core->getRenderer()->getSeparateRayleighMieScaleHeights();
-    }
-
-    void CelestiaAppCore::SeparateRayleighMieScaleHeights(bool enabled)
-    {
-        core->getRenderer()->setSeparateRayleighMieScaleHeights(enabled);
-    }
-
     int32_t CelestiaAppCore::StarStyle()
     {
         return static_cast<int32_t>(core->getRenderer()->getStarStyle());

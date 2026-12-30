@@ -359,8 +359,6 @@ namespace winrt::CelestiaComponent::implementation
             return L"EnableInteractionInertia";
         case CelestiaComponent::CelestiaSettingBooleanEntry::EnableAlignCameraToSurfaceOnLand:
             return L"EnableAlignCameraToSurfaceOnLand";
-        case CelestiaComponent::CelestiaSettingBooleanEntry::SeparateRayleighMieScaleHeights:
-            return L"SeparateRayleighMieScaleHeights";
         case CelestiaComponent::CelestiaSettingBooleanEntry::SceneMSAA:
             return L"SceneMSAA";
         default:
@@ -825,9 +823,6 @@ namespace winrt::CelestiaComponent::implementation
         case CelestiaComponent::CelestiaSettingBooleanEntry::EnableAlignCameraToSurfaceOnLand:
             appCore.EnableAlignCameraToSurfaceOnLand(value);
             break;
-        case CelestiaComponent::CelestiaSettingBooleanEntry::SeparateRayleighMieScaleHeights:
-            appCore.SeparateRayleighMieScaleHeights(value);
-            break;
         case CelestiaComponent::CelestiaSettingBooleanEntry::SceneMSAA:
             appCore.SceneMSAA(value);
             break;
@@ -1196,8 +1191,6 @@ namespace winrt::CelestiaComponent::implementation
             return appCore.EnableInteractionInertia();
         case CelestiaComponent::CelestiaSettingBooleanEntry::EnableAlignCameraToSurfaceOnLand:
             return appCore.EnableAlignCameraToSurfaceOnLand();
-        case CelestiaComponent::CelestiaSettingBooleanEntry::SeparateRayleighMieScaleHeights:
-            return appCore.SeparateRayleighMieScaleHeights();
         case CelestiaComponent::CelestiaSettingBooleanEntry::SceneMSAA:
             return appCore.SceneMSAA();
         default:

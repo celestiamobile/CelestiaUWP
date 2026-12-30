@@ -324,7 +324,6 @@ namespace winrt::CelestiaWinUI::implementation
             SettingHeaderItem(LocalizationHelper::Localize(L"Atmosphere", L"Atmosphere rendering quality settings")),
             AppCoreInt32SliderItem(LocalizationHelper::Localize(L"Atmosphere Segment Count", L"Atmosphere rendering quality setting"), appCore, renderer, CelestiaComponent::CelestiaSettingInt32Entry::AtmosphereSegmentCount, 1, 16, 1, localSettings, LocalizationHelper::Localize(L"Number of segments used to integrate atmospheric scattering. Higher values improve quality at a greater performance cost.", L"Atmosphere segment count setting description")),
             AppCoreInt32SliderItem(LocalizationHelper::Localize(L"Cloud Segment Count", L"Cloud rendering quality setting"), appCore, renderer, CelestiaComponent::CelestiaSettingInt32Entry::CloudSegmentCount, 1, 16, 1, localSettings, LocalizationHelper::Localize(L"Number of segments used to render clouds. Higher values improve quality at a greater performance cost.", L"Cloud segment count setting description")),
-            AppCoreBooleanItem(LocalizationHelper::Localize(L"Separate Rayleigh and Mie Scale Heights", L"Atmosphere rendering quality setting"), appCore, renderer, CelestiaComponent::CelestiaSettingBooleanEntry::SeparateRayleighMieScaleHeights, localSettings),
         });
         itemGroups.Append(CelestiaWinUI::SettingsNavigationItemGroup(LocalizationHelper::Localize(L"Quality", L"Rendering quality settings"), Symbol::Setting, qualitySettingItemGroupItems));
 
