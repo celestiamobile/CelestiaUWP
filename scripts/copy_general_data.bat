@@ -21,7 +21,7 @@ FOR %%D in (fonts images locale scripts shaders) DO (
 	XCOPY "%CELESTIA_REPO_ROOT%\%%D" "%CELESTIA_ROOT%\%%D" /E /I /Y /EXCLUDE:%EXCLUDE_FILE%
 )
 
-FOR %%D in (data extras extras-standard models textures warp) DO (
+FOR %%D in (data extras extras-standard models textures) DO (
 	XCOPY "%CELESTIA_CONTENT_REPO_ROOT%\%%D" "%CELESTIA_ROOT%\%%D" /E /I /Y /EXCLUDE:%EXCLUDE_FILE%
 )
 
