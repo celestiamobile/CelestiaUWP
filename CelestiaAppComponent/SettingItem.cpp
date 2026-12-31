@@ -66,8 +66,20 @@ using namespace Windows::Globalization;
 
 namespace winrt::CelestiaAppComponent::implementation
 {
-    CRITICAL_SECTION appCoreCritSection;
-    bool appCoreCritSectionInitialized = false;
+    // Compare with the last value shown by the binding. The engine can change independently.
+    template<typename T>
+    static bool AcceptChange(std::optional<T>& lastValue, T value)
+    {
+        if (!lastValue || *lastValue == value)
+            return false;
+        lastValue = value;
+        return true;
+    }
+
+    bool SettingInt32Item::ShouldUpdateSelection(int32_t index)
+    {
+        return index >= 0 && static_cast<uint32_t>(index) < Options().Size() && AcceptChange(lastValue, index);
+    }
 
     bool SettingBaseItem::IsVisible()
     {
@@ -202,32 +214,19 @@ namespace winrt::CelestiaAppComponent::implementation
 
     AppCoreBooleanItem::AppCoreBooleanItem(hstring const& title, CelestiaAppCore const& appCore, CelestiaRenderer const& renderer, CelestiaSettingBooleanEntry entry, Microsoft::Windows::Storage::ApplicationDataContainer const& localSettings, hstring const& note) : appCore(appCore), renderer(renderer), title(title), entry(entry), localSettings(localSettings), note(note)
     {
-        if (!appCoreCritSectionInitialized)
-        {
-            InitializeCriticalSection(&appCoreCritSection);
-            appCoreCritSectionInitialized = true;
-        }
     }
 
     bool AppCoreBooleanItem::IsEnabled()
     {
-        // Must be queried before setting
-        if (!hasCorrectValue)
-            hasCorrectValue = true;
-        std::optional<bool> savedValue;
-        EnterCriticalSection(&appCoreCritSection);
-        savedValue = cachedValue;
-        LeaveCriticalSection(&appCoreCritSection);
-        return savedValue.value_or(CelestiaExtension::GetCelestiaBooleanValue(appCore, entry));
+        auto savedValue = cachedValue.Get();
+        return lastValue.emplace(savedValue ? *savedValue : CelestiaExtension::GetCelestiaBooleanValue(appCore, entry));
     }
 
     void AppCoreBooleanItem::IsEnabled(bool value)
     {
-        if (!hasCorrectValue)
+        if (!AcceptChange(lastValue, value))
             return;
-        EnterCriticalSection(&appCoreCritSection);
-        cachedValue = value;
-        LeaveCriticalSection(&appCoreCritSection);
+        cachedValue.Set(value);
         renderer.EnqueueTask([weak_this{ get_weak() }, appCore{ appCore }, entry{ entry }, value]
             {
                 CelestiaExtension::SetCelestiaBooleanValue(appCore, entry, value);
@@ -235,9 +234,7 @@ namespace winrt::CelestiaAppComponent::implementation
                 if (!strong_this)
                     return;
 
-                EnterCriticalSection(&appCoreCritSection);
-                strong_this->cachedValue = std::nullopt;
-                LeaveCriticalSection(&appCoreCritSection);
+                strong_this->cachedValue.Complete();
             });
         auto key = CelestiaExtension::GetNameByBooleanEntry(entry);
         if (!key.empty())
@@ -262,11 +259,6 @@ namespace winrt::CelestiaAppComponent::implementation
 
     AppCoreInt32Item::AppCoreInt32Item(hstring const& title, CelestiaAppCore const& appCore, CelestiaRenderer const& renderer, CelestiaSettingInt32Entry entry, Collections::IVector<CelestiaAppComponent::OptionPair> const& options, Microsoft::Windows::Storage::ApplicationDataContainer const& localSettings, hstring const& note) : appCore(appCore), renderer(renderer), title(title), entry(entry), options(options), localSettings(localSettings), note(note)
     {
-        if (!appCoreCritSectionInitialized)
-        {
-            InitializeCriticalSection(&appCoreCritSection);
-            appCoreCritSectionInitialized = true;
-        }
         itemTitles = single_threaded_observable_vector<hstring>();
         for (auto const& option : options)
             itemTitles.Append(option.Name());
@@ -274,28 +266,20 @@ namespace winrt::CelestiaAppComponent::implementation
 
     int32_t AppCoreInt32Item::Value()
     {
-        // Must be queried before setting
-        if (!hasCorrectValue)
-            hasCorrectValue = true;
-        std::optional<int32_t> savedValue;
-        EnterCriticalSection(&appCoreCritSection);
-        savedValue = cachedValue;
-        LeaveCriticalSection(&appCoreCritSection);
-        auto value = savedValue.value_or(CelestiaExtension::GetCelestiaInt32Value(appCore, entry));
+        auto savedValue = cachedValue.Get();
+        auto value = savedValue ? *savedValue : CelestiaExtension::GetCelestiaInt32Value(appCore, entry);
         for (uint32_t i = 0; i < options.Size(); i += 1)
             if (options.GetAt(i).Value() == value)
-                return i;
-        return 0;
+                return lastValue.emplace(static_cast<int32_t>(i));
+        return lastValue.emplace(0);
     }
 
     void AppCoreInt32Item::Value(int32_t value)
     {
-        if (!hasCorrectValue)
+        if (!ShouldUpdateSelection(value))
             return;
         auto actualValue = options.GetAt(value).Value();
-        EnterCriticalSection(&appCoreCritSection);
-        cachedValue = actualValue;
-        LeaveCriticalSection(&appCoreCritSection);
+        cachedValue.Set(actualValue);
         renderer.EnqueueTask([weak_this{ get_weak() }, actualValue]
             {
                 auto strong_this = weak_this.get();
@@ -303,9 +287,7 @@ namespace winrt::CelestiaAppComponent::implementation
                     return;
 
                 CelestiaExtension::SetCelestiaInt32Value(strong_this->appCore, strong_this->entry, actualValue);
-                EnterCriticalSection(&appCoreCritSection);
-                strong_this->cachedValue = std::nullopt;
-                LeaveCriticalSection(&appCoreCritSection);
+                strong_this->cachedValue.Complete();
             });
         auto key = CelestiaExtension::GetNameByInt32Entry(entry);
         if (!key.empty())
@@ -335,32 +317,21 @@ namespace winrt::CelestiaAppComponent::implementation
 
     AppCoreInt32SliderItem::AppCoreInt32SliderItem(hstring const& title, CelestiaAppCore const& appCore, CelestiaRenderer const& renderer, CelestiaSettingInt32Entry entry, int32_t minValue, int32_t maxValue, int32_t step, Microsoft::Windows::Storage::ApplicationDataContainer const& localSettings, hstring const& note) : appCore(appCore), renderer(renderer), title(title), entry(entry), minValue(minValue), maxValue(maxValue), step(step), localSettings(localSettings), note(note)
     {
-        if (!appCoreCritSectionInitialized)
-        {
-            InitializeCriticalSection(&appCoreCritSection);
-            appCoreCritSectionInitialized = true;
-        }
     }
 
     double AppCoreInt32SliderItem::Value()
     {
-        if (!hasCorrectValue)
-            hasCorrectValue = true;
-        std::optional<int32_t> savedValue;
-        EnterCriticalSection(&appCoreCritSection);
-        savedValue = cachedValue;
-        LeaveCriticalSection(&appCoreCritSection);
-        return static_cast<double>(savedValue.value_or(CelestiaExtension::GetCelestiaInt32Value(appCore, entry)));
+        auto savedValue = cachedValue.Get();
+        auto actual = savedValue ? *savedValue : CelestiaExtension::GetCelestiaInt32Value(appCore, entry);
+        return lastValue.emplace(std::clamp(actual, minValue, maxValue));
     }
 
     void AppCoreInt32SliderItem::Value(double value)
     {
-        if (!hasCorrectValue)
-            return;
         auto actualValue = std::clamp(static_cast<int32_t>(std::round(value)), minValue, maxValue);
-        EnterCriticalSection(&appCoreCritSection);
-        cachedValue = actualValue;
-        LeaveCriticalSection(&appCoreCritSection);
+        if (!AcceptChange(lastValue, static_cast<double>(actualValue)))
+            return;
+        cachedValue.Set(actualValue);
         renderer.EnqueueTask([weak_this{ get_weak() }, actualValue]
             {
                 auto strong_this = weak_this.get();
@@ -368,9 +339,7 @@ namespace winrt::CelestiaAppComponent::implementation
                     return;
 
                 CelestiaExtension::SetCelestiaInt32Value(strong_this->appCore, strong_this->entry, actualValue);
-                EnterCriticalSection(&appCoreCritSection);
-                strong_this->cachedValue = std::nullopt;
-                LeaveCriticalSection(&appCoreCritSection);
+                strong_this->cachedValue.Complete();
             });
         auto key = CelestiaExtension::GetNameByInt32Entry(entry);
         if (!key.empty())
@@ -425,61 +394,46 @@ namespace winrt::CelestiaAppComponent::implementation
 
     AppCoreSingleItem::AppCoreSingleItem(hstring const& title, CelestiaAppCore const& appCore, CelestiaRenderer const& renderer, CelestiaSettingSingleEntry entry, float minValue, float maxValue, float step, Microsoft::Windows::Storage::ApplicationDataContainer const& localSettings, hstring const& note, bool isLogarithmic) : appCore(appCore), renderer(renderer), title(title), entry(entry), minValue(minValue), maxValue(maxValue), step(step), isLogarithmic(isLogarithmic), localSettings(localSettings), note(note)
     {
-        if (!appCoreCritSectionInitialized)
-        {
-            InitializeCriticalSection(&appCoreCritSection);
-            appCoreCritSectionInitialized = true;
-        }
     }
 
     double AppCoreSingleItem::Value()
     {
-        // Must be queried before setting
-        if (!hasCorrectValue)
-            hasCorrectValue = true;
-        std::optional<float> savedValue;
-        EnterCriticalSection(&appCoreCritSection);
-        savedValue = cachedValue;
-        LeaveCriticalSection(&appCoreCritSection);
-        double actual = static_cast<double>(savedValue.value_or(CelestiaExtension::GetCelestiaSingleValue(appCore, entry)));
+        auto savedValue = cachedValue.Get();
+        auto actual = savedValue ? *savedValue : CelestiaExtension::GetCelestiaSingleValue(appCore, entry);
+        lastValue = std::clamp(actual, minValue, maxValue);
         if (isLogarithmic)
         {
-            double clamped = std::clamp(actual, static_cast<double>(minValue), static_cast<double>(maxValue));
             double logMin = std::log(static_cast<double>(minValue));
             double logMax = std::log(static_cast<double>(maxValue));
-            return (std::log(clamped) - logMin) / (logMax - logMin);
+            return (std::log(*lastValue) - logMin) / (logMax - logMin);
         }
-        return actual;
+        return *lastValue;
     }
 
     void AppCoreSingleItem::Value(double value)
     {
-        if (!hasCorrectValue)
-            return;
-        double actual = value;
         if (isLogarithmic)
         {
             double logMin = std::log(static_cast<double>(minValue));
             double logMax = std::log(static_cast<double>(maxValue));
-            actual = std::exp(logMin + value * (logMax - logMin));
+            value = std::exp(logMin + value * (logMax - logMin));
         }
-        EnterCriticalSection(&appCoreCritSection);
-        cachedValue = static_cast<float>(actual);
-        LeaveCriticalSection(&appCoreCritSection);
+        auto actual = static_cast<float>(value);
+        if (!AcceptChange(lastValue, static_cast<double>(actual)))
+            return;
+        cachedValue.Set(actual);
         renderer.EnqueueTask([weak_this{ get_weak() }, actual]
             {
                 auto strong_this = weak_this.get();
                 if (!strong_this)
                     return;
 
-                CelestiaExtension::SetCelestiaSingleValue(strong_this->appCore, strong_this->entry, static_cast<float>(actual));
-                EnterCriticalSection(&appCoreCritSection);
-                strong_this->cachedValue = std::nullopt;
-                LeaveCriticalSection(&appCoreCritSection);
+                CelestiaExtension::SetCelestiaSingleValue(strong_this->appCore, strong_this->entry, actual);
+                strong_this->cachedValue.Complete();
             });
         auto key = CelestiaExtension::GetNameBySingleEntry(entry);
         if (!key.empty())
-            localSettings.Values().Insert(key, box_value(static_cast<float>(actual)));
+            localSettings.Values().Insert(key, box_value(actual));
         RaisePropertyChanged(L"Value");
     }
 
@@ -526,15 +480,12 @@ namespace winrt::CelestiaAppComponent::implementation
 
     bool AppSettingsBooleanItem::IsEnabled()
     {
-        // Must be queried before setting
-        if (!hasCorrectValue)
-            hasCorrectValue = true;
-        return appSettings.GetBoolean(entry);
+        return lastValue.emplace(appSettings.GetBoolean(entry));
     }
 
     void AppSettingsBooleanItem::IsEnabled(bool value)
     {
-        if (!hasCorrectValue)
+        if (!AcceptChange(lastValue, value))
             return;
         appSettings.SetBoolean(entry, value);
         appSettings.Save(localSettings);
@@ -576,21 +527,16 @@ namespace winrt::CelestiaAppComponent::implementation
 
     int32_t AppSettingsInt32Item::Value()
     {
-        // Must be queried before setting
-        if (!hasCorrectValue)
-            hasCorrectValue = true;
-
         int32_t value = appSettings.GetInt32(entry);
         for (uint32_t i = 0; i < options.Size(); i += 1)
             if (options.GetAt(i).Value() == value)
-                return i;
-        return 0;
+                return lastValue.emplace(static_cast<int32_t>(i));
+        return lastValue.emplace(0);
     }
 
     void AppSettingsInt32Item::Value(int32_t value)
     {
-        // Must be queried before setting
-        if (!hasCorrectValue)
+        if (!ShouldUpdateSelection(value))
             return;
 
         auto actualValue = options.GetAt(value).Value();
@@ -636,17 +582,12 @@ namespace winrt::CelestiaAppComponent::implementation
 
     double AppSettingsDoubleItem::Value()
     {
-        // Must be queried before setting
-        if (!hasCorrectValue)
-            hasCorrectValue = true;
-
-        return appSettings.GetDouble(entry);
+        return lastValue.emplace(std::clamp(appSettings.GetDouble(entry), minValue, maxValue));
     }
 
     void AppSettingsDoubleItem::Value(double value)
     {
-        // Must be queried before setting
-        if (!hasCorrectValue)
+        if (!AcceptChange(lastValue, value))
             return;
 
         appSettings.SetDouble(entry, value);
@@ -708,7 +649,7 @@ namespace winrt::CelestiaAppComponent::implementation
     Windows::Foundation::IInspectable LogarithmicSliderValueConverter::Convert(Windows::Foundation::IInspectable const& value, Windows::UI::Xaml::Interop::TypeName const&, Windows::Foundation::IInspectable const&, hstring const&)
     {
         auto position = unbox_value<double>(value);
-        double actual = std::exp(logMin + position * (logMax - logMin));
+        double actual = static_cast<float>(std::exp(logMin + position * (logMax - logMin)));
         int fractionDigits;
         if (actual >= 100.0)
             fractionDigits = 0;
@@ -718,8 +659,11 @@ namespace winrt::CelestiaAppComponent::implementation
             fractionDigits = 2;
         else
             fractionDigits = 3;
+        // FractionDigits sets a minimum, not a rounding limit.
+        static constexpr double scales[] = { 1.0, 10.0, 100.0, 1000.0 };
+        double scale = scales[fractionDigits];
         numberFormatter.FractionDigits(fractionDigits);
-        return box_value(numberFormatter.FormatDouble(actual));
+        return box_value(numberFormatter.FormatDouble(std::round(actual * scale) / scale));
     }
 
     Windows::Foundation::IInspectable LogarithmicSliderValueConverter::ConvertBack(Windows::Foundation::IInspectable const&, Windows::UI::Xaml::Interop::TypeName const&, Windows::Foundation::IInspectable const&, hstring const&)
@@ -753,31 +697,27 @@ namespace winrt::CelestiaAppComponent::implementation
 
     int32_t LanguageInt32Item::Value()
     {
-        // Must be queried before setting
-        if (!hasCorrectValue)
-            hasCorrectValue = true;
         hstring selectedLang;
         if (AppDataHelper::IsPackaged())
         {
             auto windowsTag = Windows::Globalization::ApplicationLanguages::PrimaryLanguageOverride();
-            if (windowsTag.empty()) return 0;
+            if (windowsTag.empty()) return lastValue.emplace(0);
             selectedLang = LocalizationHelper::FromWindowsTag(windowsTag);
         }
         else
         {
             selectedLang = appSettings.LanguageOverride();
-            if (selectedLang.empty()) return 0;
+            if (selectedLang.empty()) return lastValue.emplace(0);
         }
         uint32_t index;
         if (availableLanguages.IndexOf(selectedLang, index))
-            return index + 1;
-        return 0;
+            return lastValue.emplace(static_cast<int32_t>(index + 1));
+        return lastValue.emplace(0);
     }
 
     void LanguageInt32Item::Value(int32_t value)
     {
-        // Must be queried before setting
-        if (!hasCorrectValue)
+        if (!ShouldUpdateSelection(value))
             return;
         hstring newOverride = value == 0 ? L"" : availableLanguages.GetAt(value - 1);
         if (AppDataHelper::IsPackaged())
@@ -839,17 +779,13 @@ namespace winrt::CelestiaAppComponent::implementation
 
     int32_t FrameRateInt32Item::Value()
     {
-        // Must be queried before setting
-        if (!hasCorrectValue)
-            hasCorrectValue = true;
         auto swapInterval = appSettings.SwapInterval();
-        return std::clamp(swapInterval - 1, 0, displayInformation.MaximumSwapInterval() - 1);
+        return lastValue.emplace(std::clamp(swapInterval - 1, 0, displayInformation.MaximumSwapInterval() - 1));
     }
 
     void FrameRateInt32Item::Value(int32_t value)
     {
-        // Must be queried before setting
-        if (!hasCorrectValue)
+        if (!ShouldUpdateSelection(value))
             return;
 
         appSettings.SwapInterval(value + 1);

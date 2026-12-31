@@ -9,6 +9,9 @@
 
 #pragma once
 
+#include <mutex>
+#include <optional>
+
 #include "SettingBaseItem.g.h"
 #include "SettingBooleanItem.g.h"
 #include "SettingInt32Item.g.h"
@@ -55,7 +58,7 @@ namespace winrt::CelestiaAppComponent::implementation
         virtual bool NoteVisibility() = 0;
 
     protected:
-        bool hasCorrectValue{ false };
+        std::optional<bool> lastValue;
     };
 
     struct SettingInt32Item : SettingInt32ItemT<SettingInt32Item, SettingBaseItem>
@@ -68,7 +71,8 @@ namespace winrt::CelestiaAppComponent::implementation
         virtual bool NoteVisibility() = 0;
 
     protected:
-        bool hasCorrectValue{ false };
+        bool ShouldUpdateSelection(int32_t index);
+        std::optional<int32_t> lastValue;
     };
 
     struct SettingDoubleItem : SettingDoubleItemT<SettingDoubleItem, SettingBaseItem>
@@ -85,7 +89,7 @@ namespace winrt::CelestiaAppComponent::implementation
         virtual Microsoft::UI::Xaml::Data::IValueConverter ThumbToolTipValueConverter() = 0;
 
     protected:
-        bool hasCorrectValue{ false };
+        std::optional<double> lastValue;
     };
 
     struct LogarithmicSliderValueConverter : LogarithmicSliderValueConverterT<LogarithmicSliderValueConverter>
@@ -156,6 +160,36 @@ namespace winrt::CelestiaAppComponent::implementation
         hstring name;
     };
 
+    template<typename T>
+    struct PendingSettingValue
+    {
+        std::optional<T> Get()
+        {
+            std::lock_guard lock(mutex);
+            return value;
+        }
+
+        void Set(T next)
+        {
+            std::lock_guard lock(mutex);
+            value = next;
+            ++pending;
+        }
+
+        void Complete()
+        {
+            std::lock_guard lock(mutex);
+            // Earlier renderer tasks must not clear a newer edit, even for A -> B -> A.
+            if (--pending == 0)
+                value.reset();
+        }
+
+    private:
+        std::mutex mutex;
+        std::optional<T> value;
+        size_t pending{ 0 };
+    };
+
     struct AppCoreBooleanItem : AppCoreBooleanItemT<AppCoreBooleanItem, SettingBooleanItem>
     {
         AppCoreBooleanItem(hstring const& title, CelestiaComponent::CelestiaAppCore const& appCore, CelestiaComponent::CelestiaRenderer const &renderer, CelestiaComponent::CelestiaSettingBooleanEntry entry, Microsoft::Windows::Storage::ApplicationDataContainer const& localSettings, hstring const& note = L"");
@@ -172,7 +206,7 @@ namespace winrt::CelestiaAppComponent::implementation
         CelestiaComponent::CelestiaSettingBooleanEntry entry;
         Microsoft::Windows::Storage::ApplicationDataContainer localSettings;
         hstring note;
-        std::optional<bool> cachedValue{ std::nullopt };
+        PendingSettingValue<bool> cachedValue;
     };
 
     struct AppCoreInt32Item : AppCoreInt32ItemT<AppCoreInt32Item, SettingInt32Item>
@@ -194,7 +228,7 @@ namespace winrt::CelestiaAppComponent::implementation
         Windows::Foundation::Collections::IObservableVector<hstring> itemTitles;
         Microsoft::Windows::Storage::ApplicationDataContainer localSettings;
         hstring note;
-        std::optional<int32_t> cachedValue{ std::nullopt };
+        PendingSettingValue<int32_t> cachedValue;
     };
 
     struct AppCoreInt32SliderItem : AppCoreInt32SliderItemT<AppCoreInt32SliderItem, SettingDoubleItem>
@@ -220,7 +254,7 @@ namespace winrt::CelestiaAppComponent::implementation
         int32_t step;
         Microsoft::Windows::Storage::ApplicationDataContainer localSettings;
         hstring note;
-        std::optional<int32_t> cachedValue{ std::nullopt };
+        PendingSettingValue<int32_t> cachedValue;
     };
 
     struct AppCoreSingleItem : AppCoreSingleItemT<AppCoreSingleItem, SettingDoubleItem>
@@ -247,7 +281,7 @@ namespace winrt::CelestiaAppComponent::implementation
         bool isLogarithmic;
         Microsoft::Windows::Storage::ApplicationDataContainer localSettings;
         hstring note;
-        std::optional<float> cachedValue{ std::nullopt };
+        PendingSettingValue<float> cachedValue;
     };
 
     struct AppSettingsBooleanItem : AppSettingsBooleanItemT<AppSettingsBooleanItem, SettingBooleanItem>

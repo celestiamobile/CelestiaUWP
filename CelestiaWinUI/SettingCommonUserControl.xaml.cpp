@@ -323,8 +323,14 @@ namespace winrt::CelestiaWinUI::implementation
         for (uint32_t index = 0; index < rows.Size(); ++index)
         {
             auto row = rows.GetAt(index);
+            // PageLayout reserves the first 12 of the usual 30 pixels outside the scroll view.
+            auto sectionMargin = index == 0 ? 18.0 : 30.0;
             if (row.SettingVisibility() != Visibility::Visible)
+            {
+                if (row.Item().try_as<SettingHeaderItem>())
+                    get_self<implementation::SettingListItem>(row)->UpdateAppearance({}, {}, { 0, sectionMargin, 0, 0 });
                 continue;
+            }
 
             auto previousIsSetting = index > 0 && rows.GetAt(index - 1).SettingVisibility() == Visibility::Visible;
             auto nextIsSetting = index + 1 < rows.Size() && rows.GetAt(index + 1).SettingVisibility() == Visibility::Visible;
@@ -337,8 +343,7 @@ namespace winrt::CelestiaWinUI::implementation
             else if (!nextIsSetting)
                 rowCornerRadius = { 0, 0, 4, 4 };
 
-            auto topMargin = index == 0 ? 30.0 : 0.0;
-            get_self<implementation::SettingListItem>(row)->UpdateAppearance(borderThickness, rowCornerRadius, { 0, topMargin, 0, 0 });
+            get_self<implementation::SettingListItem>(row)->UpdateAppearance(borderThickness, rowCornerRadius, { 0, index == 0 ? sectionMargin : 0.0, 0, 0 });
         }
     }
 

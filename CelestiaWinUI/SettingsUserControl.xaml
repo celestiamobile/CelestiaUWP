@@ -61,7 +61,7 @@
             MenuItemTemplate="{StaticResource ItemGroupTemplate}"
             DisplayModeChanged="NavigationView_DisplayModeChanged"
             SelectionChanged="NavigationView_SelectionChanged">
-            <Grid x:Name="PageLayout">
+            <Grid x:Name="PageLayout" RowSpacing="12">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
