@@ -30,7 +30,7 @@ using namespace Windows::Web::Http;
 namespace winrt::CelestiaWinUI::implementation
 {
     // Add new flag keys here
-    static const vector<hstring> flagKeys = { L"dummy", L"systemFonts", L"interactionInertia", L"meshLod" };
+    static const vector<hstring> flagKeys = { L"dummy", L"systemFonts", L"interactionInertia", L"meshLod", L"reverseZ" };
 
     FeatureFlags::FeatureFlags() {}
 
@@ -48,6 +48,7 @@ namespace winrt::CelestiaWinUI::implementation
     bool FeatureFlags::SystemFonts() { return Lookup(L"systemFonts"); }
     bool FeatureFlags::InteractionInertia() { return Lookup(L"interactionInertia"); }
     bool FeatureFlags::MeshLod() { return Lookup(L"meshLod"); }
+    bool FeatureFlags::ReverseZ() { return Lookup(L"reverseZ"); }
 
     static JsonObject LocalOverrides()
     {

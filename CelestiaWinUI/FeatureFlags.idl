@@ -17,6 +17,7 @@ namespace CelestiaWinUI
         Boolean SystemFonts{ get; };
         Boolean InteractionInertia{ get; };
         Boolean MeshLod{ get; };
+        Boolean ReverseZ{ get; };
         static Windows.Foundation.IAsyncAction UpdateAsync(Boolean isXbox, Microsoft.Windows.Storage.ApplicationDataContainer settings);
         static FeatureFlags Get(Microsoft.Windows.Storage.ApplicationDataContainer settings);
     }
