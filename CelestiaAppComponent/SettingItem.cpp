@@ -392,6 +392,28 @@ namespace winrt::CelestiaAppComponent::implementation
         return nullptr;
     }
 
+    // A zero minimum reserves the first tick for Off, followed by four decades.
+    static constexpr int LogStepsPerDecade = 20;
+    static constexpr int LogSliderMax = 1 + 4 * LogStepsPerDecade;
+
+    static double LogSliderPosition(double value, double minimum, double maximum)
+    {
+        if (minimum == 0.0)
+        {
+            if (value <= 0.0)
+                return 0.0;
+            return (std::max)(1.0, LogSliderMax + LogStepsPerDecade * std::log10(value / maximum));
+        }
+        return (std::log(value) - std::log(minimum)) / (std::log(maximum) - std::log(minimum));
+    }
+
+    static double LogSliderValue(double position, double minimum, double maximum)
+    {
+        if (minimum == 0.0)
+            return position == 0.0 ? 0.0 : maximum * std::pow(10.0, (position - LogSliderMax) / LogStepsPerDecade);
+        return std::exp(std::log(minimum) + position * (std::log(maximum) - std::log(minimum)));
+    }
+
     AppCoreSingleItem::AppCoreSingleItem(hstring const& title, CelestiaAppCore const& appCore, CelestiaRenderer const& renderer, CelestiaSettingSingleEntry entry, float minValue, float maxValue, float step, Microsoft::Windows::Storage::ApplicationDataContainer const& localSettings, hstring const& note, bool isLogarithmic) : appCore(appCore), renderer(renderer), title(title), entry(entry), minValue(minValue), maxValue(maxValue), step(step), isLogarithmic(isLogarithmic), localSettings(localSettings), note(note)
     {
     }
@@ -402,22 +424,14 @@ namespace winrt::CelestiaAppComponent::implementation
         auto actual = savedValue ? *savedValue : CelestiaExtension::GetCelestiaSingleValue(appCore, entry);
         lastValue = std::clamp(actual, minValue, maxValue);
         if (isLogarithmic)
-        {
-            double logMin = std::log(static_cast<double>(minValue));
-            double logMax = std::log(static_cast<double>(maxValue));
-            return (std::log(*lastValue) - logMin) / (logMax - logMin);
-        }
+            return LogSliderPosition(*lastValue, minValue, maxValue);
         return *lastValue;
     }
 
     void AppCoreSingleItem::Value(double value)
     {
         if (isLogarithmic)
-        {
-            double logMin = std::log(static_cast<double>(minValue));
-            double logMax = std::log(static_cast<double>(maxValue));
-            value = std::exp(logMin + value * (logMax - logMin));
-        }
+            value = LogSliderValue(value, minValue, maxValue);
         auto actual = static_cast<float>(value);
         if (!AcceptChange(lastValue, static_cast<double>(actual)))
             return;
@@ -449,12 +463,14 @@ namespace winrt::CelestiaAppComponent::implementation
 
     double AppCoreSingleItem::MaxValue()
     {
+        if (isLogarithmic && minValue == 0.0f)
+            return LogSliderMax;
         return isLogarithmic ? 1.0 : static_cast<double>(maxValue);
     }
 
     double AppCoreSingleItem::Step()
     {
-        return isLogarithmic ? 0.001 : static_cast<double>(step);
+        return isLogarithmic && minValue > 0.0f ? 0.001 : static_cast<double>(step);
     }
 
     hstring AppCoreSingleItem::Note()
@@ -641,7 +657,7 @@ namespace winrt::CelestiaAppComponent::implementation
         appSettings.Save(localSettings);
     }
 
-    LogarithmicSliderValueConverter::LogarithmicSliderValueConverter(double minValue, double maxValue) : minValue(minValue), maxValue(maxValue), logMin(std::log(minValue)), logMax(std::log(maxValue))
+    LogarithmicSliderValueConverter::LogarithmicSliderValueConverter(double minValue, double maxValue) : minValue(minValue), maxValue(maxValue)
     {
         numberFormatter.IsGrouped(true);
     }
@@ -649,7 +665,12 @@ namespace winrt::CelestiaAppComponent::implementation
     Windows::Foundation::IInspectable LogarithmicSliderValueConverter::Convert(Windows::Foundation::IInspectable const& value, Windows::UI::Xaml::Interop::TypeName const&, Windows::Foundation::IInspectable const&, hstring const&)
     {
         auto position = unbox_value<double>(value);
-        double actual = static_cast<float>(std::exp(logMin + position * (logMax - logMin)));
+        double actual = static_cast<float>(LogSliderValue(position, minValue, maxValue));
+        if (minValue == 0.0)
+        {
+            numberFormatter.FractionDigits(0);
+            return box_value(numberFormatter.FormatDouble(std::round(actual * 100000.0) / 100000.0));
+        }
         int fractionDigits;
         if (actual >= 100.0)
             fractionDigits = 0;

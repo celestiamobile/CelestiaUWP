@@ -102,8 +102,6 @@ namespace winrt::CelestiaAppComponent::implementation
     private:
         double minValue;
         double maxValue;
-        double logMin;
-        double logMax;
         Windows::Globalization::NumberFormatting::DecimalFormatter numberFormatter;
     };
 
