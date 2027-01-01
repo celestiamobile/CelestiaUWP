@@ -91,7 +91,8 @@ namespace winrt::CelestiaComponent::implementation
 		if (!sys)
 			return com_array<CelestiaComponent::CelestiaBrowserItem>();
 
-		int sysSize = sys->getSystemSize();
+		std::vector<Body*> children;
+		sys->appendSelectableChildren(children);
 		std::vector<CelestiaComponent::CelestiaBrowserItem> direct;
 		std::vector<CelestiaComponent::CelestiaBrowserItem> planets;
 		std::vector<CelestiaComponent::CelestiaBrowserItem> dwarfPlanets;
@@ -101,9 +102,8 @@ namespace winrt::CelestiaComponent::implementation
 		std::vector<CelestiaComponent::CelestiaBrowserItem> spacecraft;
 		std::vector<CelestiaComponent::CelestiaBrowserItem> surfaceFeatures;
 
-        for (int i = 0; i < sysSize; i++)
+        for (Body* body : children)
         {
-            Body* body = sys->getBody(i);
             if (body->getName().empty())
                 continue;
 
@@ -176,16 +176,16 @@ namespace winrt::CelestiaComponent::implementation
 		if (!sys)
 			return com_array<CelestiaComponent::CelestiaBrowserItem>();
 
-		int sysSize = sys->getSystemSize();
+		std::vector<Body*> children;
+		sys->appendSelectableChildren(children);
 		std::vector<CelestiaComponent::CelestiaBrowserItem> direct;
 		std::vector<CelestiaComponent::CelestiaBrowserItem> minorMoons;
 		std::vector<CelestiaComponent::CelestiaBrowserItem> comets;
 		std::vector<CelestiaComponent::CelestiaBrowserItem> spacecraft;
 		std::vector<CelestiaComponent::CelestiaBrowserItem> surfaceFeatures;
 
-		for (int i = 0; i < sysSize; i++)
+		for (Body* body : children)
 		{
-			Body* body = sys->getBody(i);
 			if (body->getName().empty())
 				continue;
 
@@ -230,6 +230,8 @@ namespace winrt::CelestiaComponent::implementation
 		{
 			for (const auto loc : *locations)
 			{
+				if (!loc->isSelectable())
+					continue;
 				hstring name = to_hstring(loc->getName(true));
 				if (name.empty())
 					continue;

@@ -158,6 +158,8 @@ namespace winrt::CelestiaWinUI::implementation
                 if (!strong_this) return;
                 auto comCompletions = strong_this->appCore.Simulation().GetCompletion(text);
                 auto fullMatch = strong_this->appCore.Simulation().Find(text);
+                if (!fullMatch.IsSelectable())
+                    fullMatch = CelestiaComponent::CelestiaSelection();
                 auto source = single_threaded_observable_vector<CelestiaComponent::CelestiaCompletion>();
                 for (auto const& completion : comCompletions)
                     source.Append(completion);

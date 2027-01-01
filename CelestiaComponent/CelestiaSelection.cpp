@@ -102,6 +102,11 @@ namespace winrt::CelestiaComponent::implementation
         return AsSelection().empty();
     }
 
+    bool CelestiaSelection::IsSelectable()
+    {
+        return AsSelection().isSelectable();
+    }
+
     double CelestiaSelection::Radius()
     {
         return AsSelection().radius();

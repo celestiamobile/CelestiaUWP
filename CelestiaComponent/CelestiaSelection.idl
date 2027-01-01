@@ -18,6 +18,7 @@ namespace CelestiaComponent
         CelestiaSelection(CelestiaAstroObject object);
         CelestiaAstroObject Object{ get; };
         Boolean IsEmpty{ get; };
+        Boolean IsSelectable{ get; };
         Double Radius{ get; };
         Boolean Equals(CelestiaSelection other);
     }

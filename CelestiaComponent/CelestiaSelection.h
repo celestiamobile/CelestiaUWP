@@ -23,6 +23,7 @@ namespace winrt::CelestiaComponent::implementation
 
         CelestiaComponent::CelestiaAstroObject Object();
         bool IsEmpty();
+        bool IsSelectable();
         double Radius();
         bool Equals(CelestiaComponent::CelestiaSelection const& other);
 

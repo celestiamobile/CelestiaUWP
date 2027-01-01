@@ -94,7 +94,7 @@ namespace winrt::CelestiaWinUI::implementation
         else
         {
             auto selection = appCore.Simulation().Find(L"Sol");
-            if (!selection.IsEmpty())
+            if (selection.IsSelectable())
             {
                 auto star = selection.Object().try_as<CelestiaStar>();
                 if (star)
@@ -216,6 +216,8 @@ namespace winrt::CelestiaWinUI::implementation
             for (int i = 0; i < dsoCatalog.Count(); i++)
             {
                 auto dso = dsoCatalog.DSOAt(i);
+                if (!CelestiaSelection(dso).IsSelectable())
+                    continue;
                 std::vector<CelestiaBrowserItem>* vectorToAdd = nullptr;
                 hstring type = dso.Type();
                 switch (dso.ObjectType())
