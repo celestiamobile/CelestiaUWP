@@ -34,6 +34,8 @@ namespace winrt::CelestiaWinUI::implementation
 
         Windows::Foundation::Collections::IObservableVector<CelestiaWinUI::SettingsNavigationItemGroup> ItemGroups();
         Microsoft::UI::Xaml::UIElement TitleBarElement();
+        void ResetLab_Click(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void HideLab_Click(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
 
         void NavigationView_SelectionChanged(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::Controls::NavigationViewSelectionChangedEventArgs const& args);
         void NavigationView_DisplayModeChanged(Microsoft::UI::Xaml::Controls::NavigationView const&, Microsoft::UI::Xaml::Controls::NavigationViewDisplayModeChangedEventArgs const& args);
@@ -41,6 +43,7 @@ namespace winrt::CelestiaWinUI::implementation
     private:
         Windows::Foundation::Collections::IObservableVector<CelestiaWinUI::SettingsNavigationItemGroup> itemGroups;
         CelestiaWinUI::SettingParameter parameter;
+        CelestiaWinUI::SettingsNavigationItemGroup labGroup{ nullptr };
 
         void ItemGroupSelected(CelestiaWinUI::SettingsNavigationItemGroup const& itemGroup);
    };

@@ -17,6 +17,10 @@ namespace winrt::CelestiaWinUI::implementation
     {
         AboutDialog();
         void InitializeComponent();
+        void Version_Click(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+
+    private:
+        int versionClicks{};
     };
 }
 

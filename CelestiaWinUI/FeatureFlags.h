@@ -11,6 +11,7 @@
 
 #include "FeatureFlags.g.h"
 #include <unordered_map>
+#include <vector>
 
 namespace winrt::CelestiaWinUI::implementation
 {
@@ -25,6 +26,11 @@ namespace winrt::CelestiaWinUI::implementation
         bool MeshLod();
         bool ReverseZ();
 
+        static const std::vector<hstring> flagKeys;
+        static constexpr wchar_t labKey[] = L"LabUnlocked";
+        static constexpr wchar_t overridesKey[] = L"LabFeatureFlagOverrides";
+        static bool LabVisible();
+        static Windows::Data::Json::JsonObject ReadFlags(Microsoft::Windows::Storage::ApplicationDataContainer const& settings, hstring const& storageKey);
         static Windows::Foundation::IAsyncAction UpdateAsync(bool isXbox, Microsoft::Windows::Storage::ApplicationDataContainer settings);
         static CelestiaWinUI::FeatureFlags Get(Microsoft::Windows::Storage::ApplicationDataContainer const& settings);
 

@@ -76,6 +76,14 @@
                         AutomationProperties.HeadingLevel="Level1"/>
                 </Grid>
                 <RelativePanel Grid.Row="1" x:Name="Container"/>
+                <ScrollView Grid.Row="1" x:Name="LabPage" Visibility="Collapsed">
+                    <StackPanel x:Name="LabContent" Margin="36,0,36,36" MaxWidth="1064" Spacing="12">
+                        <StackPanel x:Name="LabSelectors" Spacing="12"/>
+                        <Button x:Name="ResetLab" Click="ResetLab_Click"/>
+                        <Button x:Name="HideLab" Click="HideLab_Click"/>
+                        <InfoBar x:Name="LabRestart" IsOpen="True" IsClosable="False" Severity="Informational"/>
+                    </StackPanel>
+                </ScrollView>
 
                 <VisualStateManager.VisualStateGroups>
                     <VisualStateGroup>
@@ -85,6 +93,7 @@
                             </VisualState.StateTriggers>
                             <VisualState.Setters>
                                 <Setter Target="HeaderLayout.Margin" Value="20,16,20,0"/>
+                                <Setter Target="LabContent.Margin" Value="20,0,20,24"/>
                             </VisualState.Setters>
                         </VisualState>
                         <VisualState x:Name="WideLayout">

@@ -9,6 +9,7 @@
 
 #include "pch.h"
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
+#include "FeatureFlags.h"
 #include "SettingsUserControl.xaml.h"
 #if __has_include("SettingsUserControl.g.cpp")
 #include "SettingsUserControl.g.cpp"
@@ -21,6 +22,7 @@ using namespace winrt;
 using namespace CelestiaAppComponent;
 using namespace CelestiaComponent;
 using namespace Windows::Foundation;
+using namespace Windows::Data::Json;
 using namespace Microsoft::UI::Xaml;
 using namespace Microsoft::UI::Xaml::Controls;
 
@@ -552,6 +554,58 @@ namespace winrt::CelestiaWinUI::implementation
         ToolTipService::SetToolTip(PaneToggleButton(), box_value(navigationTitle));
         PaneToggleButton().Visibility(Nav().DisplayMode() == NavigationViewDisplayMode::Expanded ? Visibility::Collapsed : Visibility::Visible);
         Nav().SelectedItem(itemGroups.GetAt(0));
+        if (!FeatureFlags::LabVisible()) return;
+
+        LabRestart().Title(LocalizationHelper::Localize(L"Configuration will take effect after a restart.", L"Change requires a restart"));
+        ResetLab().Content(box_value(LocalizationHelper::Localize(L"Reset All Overrides", L"")));
+        HideLab().Content(box_value(LocalizationHelper::Localize(L"Hide Lab", L"Lab settings")));
+        auto settings = AppDataHelper::LocalSettings();
+        auto savedOverrides = FeatureFlags::ReadFlags(settings, FeatureFlags::overridesKey);
+        for (auto const& key : FeatureFlags::flagKeys)
+        {
+            if (key == L"dummy") continue;
+            ComboBox selector;
+            selector.Header(box_value(key));
+            selector.MinWidth(180);
+            selector.Items().Append(box_value(LocalizationHelper::Localize(L"Default", L"Feature flag option")));
+            selector.Items().Append(box_value(LocalizationHelper::Localize(L"On", L"")));
+            selector.Items().Append(box_value(LocalizationHelper::Localize(L"Off", L"")));
+            auto value = savedOverrides.TryLookup(key);
+            selector.SelectedIndex(value && value.ValueType() == JsonValueType::Boolean ? (value.GetBoolean() ? 1 : 2) : 0);
+            selector.SelectionChanged([settings, key](IInspectable const& sender, SelectionChangedEventArgs const&)
+                {
+                    auto index = sender.as<ComboBox>().SelectedIndex();
+                    if (index < 0) return;
+                    auto overrides = FeatureFlags::ReadFlags(settings, FeatureFlags::overridesKey);
+                    if (index == 0)
+                    {
+                        if (!overrides.TryRemove(key)) return;
+                    }
+                    else
+                    {
+                        overrides.SetNamedValue(key, JsonValue::CreateBooleanValue(index == 1));
+                    }
+                    settings.Values().Insert(FeatureFlags::overridesKey, box_value(overrides.Stringify()));
+                });
+            LabSelectors().Children().Append(selector);
+        }
+
+        labGroup = CelestiaWinUI::SettingsNavigationItemGroup(LocalizationHelper::Localize(L"Lab", L"Experimental settings"), Symbol::Flag, single_threaded_observable_vector<IInspectable>());
+        itemGroups.Append(labGroup);
+    }
+
+    void SettingsUserControl::ResetLab_Click(IInspectable const&, RoutedEventArgs const&)
+    {
+        AppDataHelper::LocalSettings().Values().TryRemove(FeatureFlags::overridesKey);
+        for (auto const& child : LabSelectors().Children())
+            child.as<ComboBox>().SelectedIndex(0);
+    }
+
+    void SettingsUserControl::HideLab_Click(IInspectable const&, RoutedEventArgs const&)
+    {
+        AppDataHelper::LocalSettings().Values().TryRemove(FeatureFlags::labKey);
+        ContentDialogHelper::ShowAlert(*this, LocalizationHelper::Localize(L"Restart Celestia to hide Lab.", L"Lab hide instructions"),
+            LocalizationHelper::Localize(L"Your overrides will remain active.", L"Lab settings"));
     }
 
     Collections::IObservableVector<CelestiaWinUI::SettingsNavigationItemGroup> SettingsUserControl::ItemGroups()
@@ -586,8 +640,11 @@ namespace winrt::CelestiaWinUI::implementation
     void SettingsUserControl::ItemGroupSelected(CelestiaWinUI::SettingsNavigationItemGroup const& itemGroup)
     {
         PageTitle().Text(itemGroup.Title());
-        SettingCommonUserControl userControl{ itemGroup.Items(), parameter };
         Container().Children().Clear();
+        LabPage().Visibility(itemGroup == labGroup ? Visibility::Visible : Visibility::Collapsed);
+        if (itemGroup == labGroup) return;
+
+        SettingCommonUserControl userControl{ itemGroup.Items(), parameter };
         Container().Children().Append(userControl);
         Container().SetAlignTopWithPanel(userControl, true);
         Container().SetAlignBottomWithPanel(userControl, true);

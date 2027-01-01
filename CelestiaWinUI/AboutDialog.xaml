@@ -9,7 +9,9 @@
 
     <StackPanel Orientation="Vertical" Spacing="{StaticResource VerticalSpacing}">
         <Image Source="/Assets/StoreLogo.png" Width="96" Height="96" HorizontalAlignment="Center"/>
-        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" x:Name="VersionLabel" HorizontalAlignment="Center"/>
+        <Button Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Center" Click="Version_Click">
+            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" x:Name="VersionLabel"/>
+        </Button>
         <HyperlinkButton x:Name="LinkButton" Content="https://celestia.mobi" Margin="0" Padding="0" NavigateUri="https://celestia.mobi" HorizontalAlignment="Center"/>
     </StackPanel>
 </ContentDialog>
