@@ -99,6 +99,7 @@ namespace winrt::CelestiaComponent::implementation
 		std::vector<CelestiaComponent::CelestiaBrowserItem> asteroids;
 		std::vector<CelestiaComponent::CelestiaBrowserItem> comets;
 		std::vector<CelestiaComponent::CelestiaBrowserItem> spacecraft;
+		std::vector<CelestiaComponent::CelestiaBrowserItem> surfaceFeatures;
 
         for (int i = 0; i < sysSize; i++)
         {
@@ -140,12 +141,17 @@ namespace winrt::CelestiaComponent::implementation
 			case BodyClassification::Spacecraft:
 				spacecraft.emplace_back(item);
 				break;
+			case BodyClassification::SurfaceFeature:
+				surfaceFeatures.emplace_back(item);
+				break;
 			default:
 				direct.emplace_back(item);
 				break;
 			}
         }
 
+		if (!surfaceFeatures.empty())
+			direct.insert(direct.begin(), make<CelestiaBrowserItem>(to_hstring(_("Surface Features")), array_view<CelestiaComponent::CelestiaBrowserItem>(surfaceFeatures), false));
 		if (!spacecraft.empty())
 			direct.insert(direct.begin(), make<CelestiaBrowserItem>(to_hstring(_("Spacecraft")), array_view<CelestiaComponent::CelestiaBrowserItem>(spacecraft), false));
 		if (!comets.empty())
@@ -175,6 +181,7 @@ namespace winrt::CelestiaComponent::implementation
 		std::vector<CelestiaComponent::CelestiaBrowserItem> minorMoons;
 		std::vector<CelestiaComponent::CelestiaBrowserItem> comets;
 		std::vector<CelestiaComponent::CelestiaBrowserItem> spacecraft;
+		std::vector<CelestiaComponent::CelestiaBrowserItem> surfaceFeatures;
 
 		for (int i = 0; i < sysSize; i++)
 		{
@@ -208,6 +215,9 @@ namespace winrt::CelestiaComponent::implementation
 			case BodyClassification::Spacecraft:
 				spacecraft.emplace_back(item);
 				break;
+			case BodyClassification::SurfaceFeature:
+				surfaceFeatures.emplace_back(item);
+				break;
 			default:
 				direct.emplace_back(item);
 				break;
@@ -231,6 +241,8 @@ namespace winrt::CelestiaComponent::implementation
 				direct.insert(direct.begin(), make<CelestiaBrowserItem>(to_hstring(_("Locations")), array_view<CelestiaComponent::CelestiaBrowserItem>(locs), false));
 		}
 
+		if (!surfaceFeatures.empty())
+			direct.insert(direct.begin(), make<CelestiaBrowserItem>(to_hstring(_("Surface Features")), array_view<CelestiaComponent::CelestiaBrowserItem>(surfaceFeatures), false));
 		if (!spacecraft.empty())
 			direct.insert(direct.begin(), make<CelestiaBrowserItem>(to_hstring(_("Spacecraft")), array_view<CelestiaComponent::CelestiaBrowserItem>(spacecraft), false));
 		if (!comets.empty())

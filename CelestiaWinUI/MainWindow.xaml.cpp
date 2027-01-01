@@ -3003,40 +3003,63 @@ namespace winrt::CelestiaWinUI::implementation
         }
 
         if (!fallbackReserved) --state->remainingItems;
-        bool shouldInsertShowMore = depth >= MaximumContextMenuDepth;
-        if (!shouldInsertShowMore)
+        if (depth < MaximumContextMenuDepth)
         {
-            for (const auto& child : children)
+            auto appendChild = [&](CelestiaBrowserItem const& child)
             {
                 auto itemCost = child.Object() != nullptr ? state->actions.size() + 3 : std::size_t{ 1 };
-                // Lazy submenus reserve their own fallback before they load.
+                // Lazy submenus reserve Subsystem before they load.
                 ++itemCost;
                 if (state->remainingItems < itemCost)
-                {
-                    shouldInsertShowMore = true;
-                    break;
-                }
+                    return false;
                 state->remainingItems -= itemCost;
                 result.emplace_back(CreateMenuItem(child, selection, depth + 1, state));
+                return true;
+            };
+            CelestiaBrowserItem surfaceFeatures{ nullptr };
+            CelestiaBrowserItem locations{ nullptr };
+            for (const auto& child : children)
+            {
+                if (child.Object() == nullptr)
+                {
+                    auto entries = child.Children();
+                    if (entries && entries.Size() > 0)
+                    {
+                        auto first = entries.GetAt(0).Object();
+                        if (first.try_as<CelestiaLocation>())
+                        {
+                            locations = child;
+                            continue;
+                        }
+                        if (auto body = first.try_as<CelestiaBody>(); body && body.Type() == CelestiaBodyType::SurfaceFeature)
+                        {
+                            surfaceFeatures = child;
+                            continue;
+                        }
+                    }
+                }
+                if (!appendChild(child))
+                {
+                    surfaceFeatures = nullptr;
+                    locations = nullptr;
+                    break;
+                }
             }
+            if (surfaceFeatures)
+                appendChild(surfaceFeatures);
+            if (locations)
+                appendChild(locations);
         }
 
-        if (shouldInsertShowMore)
-        {
-            MenuFlyoutItem showMore;
-            showMore.Text(LocalizationHelper::Localize(L"Show More\u2026", L"Menu action to indicate that more items that are not shown in the menu"));
-            showMore.Click([weak_this{ get_weak() }, selection](IInspectable const&, RoutedEventArgs const&)
-                {
-                    auto strong_this{ weak_this.get() };
-                    if (strong_this == nullptr) return;
-                    strong_this->ShowSubsystem(selection);
-                });
-            result.emplace_back(showMore);
-        }
-        else
-        {
-            ++state->remainingItems;
-        }
+        MenuFlyoutItem subsystem;
+        subsystem.Text(LocalizationHelper::Localize(L"Subsystem", L"Subsystem of an object (e.g. planetarium system)"));
+        subsystem.Click([weak_this{ get_weak() }, selection](IInspectable const&, RoutedEventArgs const&)
+            {
+                auto strong_this{ weak_this.get() };
+                if (strong_this == nullptr) return;
+                strong_this->ShowSubsystem(selection);
+            });
+        result.emplace_back(subsystem);
         return result;
     }
 
