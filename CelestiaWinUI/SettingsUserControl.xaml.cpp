@@ -240,6 +240,13 @@ namespace winrt::CelestiaWinUI::implementation
 
         AppCoreSingleItem bloomStrengthItem(LocalizationHelper::Localize(L"Bloom Strength", L"Output rendering setting"), appCore, renderer, CelestiaComponent::CelestiaSettingSingleEntry::BloomStrength, 0.0f, 1.0f, 1.0f, localSettings,
             LocalizationHelper::Localize(L"Adds a glow around bright objects. Set to 0 to turn it off or 1 to show only the glow.", L"Bloom strength description"), true);
+        AppCoreSingleItem bloomRadiusItem(LocalizationHelper::Localize(L"Bloom Radius", L"Output rendering setting"), appCore, renderer, CelestiaComponent::CelestiaSettingSingleEntry::BloomRadius, 0.0f, 0.9f, 0.01f, localSettings,
+            LocalizationHelper::Localize(L"Higher values spread the glow farther from bright objects.", L"Bloom radius description"));
+        BindVisibility(bloomRadiusItem, [weakStrength = make_weak(bloomStrengthItem), supported = appCore.SupportsBloom()]
+            {
+                auto strength = weakStrength.get();
+                return supported && strength && strength.Value() > 0;
+            }, bloomStrengthItem);
         SettingHeaderItem cameraExposureHeader(LocalizationHelper::Localize(L"Camera Exposure (Experimental)", L"Output rendering settings"));
         AppCoreInt32Item exposureModeItem(LocalizationHelper::Localize(L"Exposure Mode", L"Camera exposure setting"), appCore, renderer, CelestiaComponent::CelestiaSettingInt32Entry::ExposureMode, single_threaded_vector<OptionPair>
         ({
@@ -365,8 +372,9 @@ namespace winrt::CelestiaWinUI::implementation
             toneMappingItem,
             exposureItem,
 
-            SettingHeaderItem(LocalizationHelper::Localize(L"Bloom Strength", L"Output rendering setting")),
+            SettingHeaderItem(LocalizationHelper::Localize(L"Bloom", L"Output rendering settings")),
             bloomStrengthItem,
+            bloomRadiusItem,
 
             cameraExposureHeader,
             exposureModeItem,

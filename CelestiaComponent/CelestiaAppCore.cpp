@@ -1078,6 +1078,11 @@ void CelestiaAppCore::Enable##flag(bool value) \
         core->getRenderer()->setStarExposure(starExposure);
     }
 
+    bool CelestiaAppCore::SupportsBloom()
+    {
+        return core->getRenderer()->supportsBloom();
+    }
+
     float CelestiaAppCore::BloomStrength()
     {
         return core->getRenderer()->getBloomStrength();
@@ -1086,6 +1091,16 @@ void CelestiaAppCore::Enable##flag(bool value) \
     void CelestiaAppCore::BloomStrength(float strength)
     {
         core->getRenderer()->setBloomStrength(strength);
+    }
+
+    float CelestiaAppCore::BloomRadius()
+    {
+        return core->getRenderer()->getBloomRadius();
+    }
+
+    void CelestiaAppCore::BloomRadius(float radius)
+    {
+        core->getRenderer()->setBloomRadius(radius);
     }
 
     int32_t CelestiaAppCore::ExposureMode()

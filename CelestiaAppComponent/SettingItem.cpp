@@ -436,12 +436,8 @@ namespace winrt::CelestiaAppComponent::implementation
         if (!AcceptChange(lastValue, static_cast<double>(actual)))
             return;
         cachedValue.Set(actual);
-        renderer.EnqueueTask([weak_this{ get_weak() }, actual]
+        renderer.EnqueueTask([strong_this{ get_strong() }, actual]
             {
-                auto strong_this = weak_this.get();
-                if (!strong_this)
-                    return;
-
                 CelestiaExtension::SetCelestiaSingleValue(strong_this->appCore, strong_this->entry, actual);
                 strong_this->cachedValue.Complete();
             });
