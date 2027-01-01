@@ -73,6 +73,7 @@ namespace winrt::CelestiaWinUI::implementation
             BrowserInputAction(LocalizationHelper::Localize(L"Lock Phase", L""), CelestiaAction::Lock),
             BrowserInputAction(LocalizationHelper::Localize(L"Chase", L""), CelestiaAction::Chase),
             BrowserInputAction(LocalizationHelper::Localize(L"Track", L"Track an object"), CelestiaAction::Track),
+            BrowserShowSubsystemAction(),
             BrowserMarkAction(),
         });
     }
@@ -100,17 +101,7 @@ namespace winrt::CelestiaWinUI::implementation
     }
     void InfoControlStrip::Selection(CelestiaSelection const& value)
     {
-        const bool wasSelectable = selection && selection.IsSelectable();
         selection = value;
-        const bool selectable = selection && selection.IsSelectable();
-        if (selectable == wasSelectable)
-            return;
-
-        // The subsystem action precedes the trailing Mark action.
-        if (selectable)
-            actions.InsertAt(actions.Size() - 1, BrowserShowSubsystemAction());
-        else
-            actions.RemoveAt(actions.Size() - 2);
     }
 
     bool InfoControlStrip::ShowsGetInfo()

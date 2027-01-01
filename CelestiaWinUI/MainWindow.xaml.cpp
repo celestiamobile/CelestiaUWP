@@ -1654,7 +1654,6 @@ namespace winrt::CelestiaWinUI::implementation
 
     void MainWindow::ShowSubsystem(CelestiaSelection const& selection)
     {
-        if (!selection.IsSelectable()) return;
         CelestiaAppCore core = appCore;
         auto items = single_threaded_observable_vector<BrowserItem>();
         CelestiaBrowserItem browserItem{ appCore.Simulation().Universe().NameForSelection(selection), selection.Object(), [core](CelestiaBrowserItem const& item)

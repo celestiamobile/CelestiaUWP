@@ -87,7 +87,7 @@ namespace winrt::CelestiaWinUI::implementation
                 for (auto const& path : paths)
                 {
                     auto selection = simulation.Find(path);
-                    if (selection.IsSelectable())
+                    if (!selection.IsEmpty())
                         entries.emplace_back(path, simulation.Universe().NameForSelection(selection));
                 }
                 strong_this->DispatcherQueue().TryEnqueue(Microsoft::UI::Dispatching::DispatcherQueuePriority::Normal, [strong_this, entries = std::move(entries), generation]()
@@ -209,8 +209,6 @@ namespace winrt::CelestiaWinUI::implementation
                 auto strong_this = weak_this.get();
                 if (!strong_this) return;
                 auto resolved = selection ? selection : strong_this->appCore.Simulation().Find(query);
-                if (!resolved.IsSelectable())
-                    resolved = CelestiaComponent::CelestiaSelection();
                 auto path = strong_this->appCore.Simulation().Universe().PathForSelection(resolved);
                 strong_this->DispatcherQueue().TryEnqueue(Microsoft::UI::Dispatching::DispatcherQueuePriority::Normal, [strong_this, resolved, path, generation]()
                     {

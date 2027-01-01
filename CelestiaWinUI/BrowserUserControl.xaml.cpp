@@ -94,7 +94,7 @@ namespace winrt::CelestiaWinUI::implementation
         else
         {
             auto selection = appCore.Simulation().Find(L"Sol");
-            if (selection.IsSelectable())
+            if (!selection.IsEmpty())
             {
                 auto star = selection.Object().try_as<CelestiaStar>();
                 if (star)
