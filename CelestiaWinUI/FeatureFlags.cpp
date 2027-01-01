@@ -27,7 +27,7 @@ using namespace Windows::Web::Http;
 namespace winrt::CelestiaWinUI::implementation
 {
     // Add new flag keys here
-    const vector<hstring> FeatureFlags::flagKeys = { L"dummy", L"systemFonts", L"interactionInertia", L"meshLod", L"reverseZ" };
+    const vector<hstring> FeatureFlags::flagKeys = { L"dummy", L"systemFonts", L"interactionInertia", L"meshLod", L"reverseZ", L"diffractionSpikes", L"lensFlare" };
 
     FeatureFlags::FeatureFlags() {}
 
@@ -46,6 +46,8 @@ namespace winrt::CelestiaWinUI::implementation
     bool FeatureFlags::InteractionInertia() { return Lookup(L"interactionInertia"); }
     bool FeatureFlags::MeshLod() { return Lookup(L"meshLod"); }
     bool FeatureFlags::ReverseZ() { return Lookup(L"reverseZ"); }
+    bool FeatureFlags::DiffractionSpikes() { return Lookup(L"diffractionSpikes"); }
+    bool FeatureFlags::LensFlare() { return Lookup(L"lensFlare"); }
 
     bool FeatureFlags::LabVisible()
     {

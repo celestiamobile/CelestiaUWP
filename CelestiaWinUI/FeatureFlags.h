@@ -25,6 +25,8 @@ namespace winrt::CelestiaWinUI::implementation
         bool InteractionInertia();
         bool MeshLod();
         bool ReverseZ();
+        bool DiffractionSpikes();
+        bool LensFlare();
 
         static const std::vector<hstring> flagKeys;
         static constexpr wchar_t labKey[] = L"LabUnlocked";

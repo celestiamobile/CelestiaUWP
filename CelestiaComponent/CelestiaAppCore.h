@@ -184,6 +184,10 @@ namespace winrt::CelestiaComponent::implementation
         void BloomStrength(float strength);
         float BloomRadius();
         void BloomRadius(float radius);
+        bool DiffractionSpikes();
+        void DiffractionSpikes(bool enabled);
+        bool LensFlare();
+        void LensFlare(bool enabled);
         int32_t ExposureMode();
         void ExposureMode(int32_t mode);
         float CameraExposureEV();

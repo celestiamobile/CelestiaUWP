@@ -162,6 +162,8 @@ namespace CelestiaComponent
         EnableAlignCameraToSurfaceOnLand,
         SceneMSAA,
         EnableInteractionInertia,
+        DiffractionSpikes,
+        LensFlare,
     };
 
     enum CelestiaSettingInt32Entry

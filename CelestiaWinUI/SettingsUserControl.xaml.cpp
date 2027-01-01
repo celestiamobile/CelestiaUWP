@@ -244,11 +244,23 @@ namespace winrt::CelestiaWinUI::implementation
             LocalizationHelper::Localize(L"Adds a glow around bright objects. Set to 0 to turn it off or 1 to show only the glow.", L"Bloom strength description"), true);
         AppCoreSingleItem bloomRadiusItem(LocalizationHelper::Localize(L"Bloom Radius", L"Output rendering setting"), appCore, renderer, CelestiaComponent::CelestiaSettingSingleEntry::BloomRadius, 0.0f, 0.9f, 0.01f, localSettings,
             LocalizationHelper::Localize(L"Higher values spread the glow farther from bright objects.", L"Bloom radius description"));
-        BindVisibility(bloomRadiusItem, [weakStrength = make_weak(bloomStrengthItem), supported = appCore.SupportsBloom()]
+        AppCoreBooleanItem diffractionSpikesItem(LocalizationHelper::Localize(L"Diffraction Spikes", L"Output rendering setting"), appCore, renderer, CelestiaComponent::CelestiaSettingBooleanEntry::DiffractionSpikes, localSettings);
+        AppCoreBooleanItem lensFlareItem(LocalizationHelper::Localize(L"Lens Flare", L"Output rendering setting"), appCore, renderer, CelestiaComponent::CelestiaSettingBooleanEntry::LensFlare, localSettings);
+        auto bloomEnabled = [weakStrength = make_weak(bloomStrengthItem), supported = appCore.SupportsBloom()]
             {
                 auto strength = weakStrength.get();
                 return supported && strength && strength.Value() > 0;
+            };
+        BindVisibility(bloomRadiusItem, bloomEnabled, bloomStrengthItem);
+        BindVisibility(diffractionSpikesItem, [bloomEnabled, enabled = featureFlags.DiffractionSpikes()]
+            {
+                return enabled && bloomEnabled();
             }, bloomStrengthItem);
+        BindVisibility(lensFlareItem, [weakSpikes = make_weak(diffractionSpikesItem), enabled = featureFlags.LensFlare()]
+            {
+                auto spikes = weakSpikes.get();
+                return enabled && spikes && spikes.IsVisible() && spikes.IsEnabled();
+            }, diffractionSpikesItem);
         SettingHeaderItem cameraExposureHeader(LocalizationHelper::Localize(L"Camera Exposure (Experimental)", L"Output rendering settings"));
         AppCoreInt32Item exposureModeItem(LocalizationHelper::Localize(L"Exposure Mode", L"Camera exposure setting"), appCore, renderer, CelestiaComponent::CelestiaSettingInt32Entry::ExposureMode, single_threaded_vector<OptionPair>
         ({
@@ -377,6 +389,8 @@ namespace winrt::CelestiaWinUI::implementation
             SettingHeaderItem(LocalizationHelper::Localize(L"Bloom", L"Output rendering settings")),
             bloomStrengthItem,
             bloomRadiusItem,
+            diffractionSpikesItem,
+            lensFlareItem,
 
             cameraExposureHeader,
             exposureModeItem,

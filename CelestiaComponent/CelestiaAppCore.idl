@@ -247,6 +247,8 @@ namespace CelestiaComponent
         Boolean SupportsBloom{ get; };
         Single BloomStrength;
         Single BloomRadius;
+        Boolean DiffractionSpikes;
+        Boolean LensFlare;
         Int32 ExposureMode;
         Single CameraExposureEV;
         Single AutoExposureCompensation;

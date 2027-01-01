@@ -1103,6 +1103,26 @@ void CelestiaAppCore::Enable##flag(bool value) \
         core->getRenderer()->setBloomRadius(radius);
     }
 
+    bool CelestiaAppCore::DiffractionSpikes()
+    {
+        return core->getRenderer()->getDiffractionSpikes();
+    }
+
+    void CelestiaAppCore::DiffractionSpikes(bool enabled)
+    {
+        core->getRenderer()->setDiffractionSpikes(enabled);
+    }
+
+    bool CelestiaAppCore::LensFlare()
+    {
+        return core->getRenderer()->getLensFlare();
+    }
+
+    void CelestiaAppCore::LensFlare(bool enabled)
+    {
+        core->getRenderer()->setLensFlare(enabled);
+    }
+
     int32_t CelestiaAppCore::ExposureMode()
     {
         return static_cast<int32_t>(core->getRenderer()->getExposureMode());
